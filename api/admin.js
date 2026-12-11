@@ -84,7 +84,7 @@ export function POST(request) {
       if (body.action === 'activate') {
         if (account || !validActivation(body.activation, settings.activation) ||
             !await passwordMatches(body.password, settings.seed)) return badCredentials();
-        if (!validPassword(body.newPassword)) return json({ error: 'Mật khẩu mới cần ít nhất 14 ký tự.' }, 400);
+        if (!validPassword(body.newPassword)) return json({ error: 'Mật khẩu mới cần ít nhất 6 ký tự.' }, 400);
         hash = await passwordHash(body.newPassword);
       } else if (!await passwordMatches(body.password, hash)) {
         return badCredentials();
