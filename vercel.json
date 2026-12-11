@@ -39,11 +39,11 @@
   },
   "rewrites": [
     {
-      "source": "/prodotti/:slug([a-z0-9-]+)",
+      "source": "/prodotti/:slug/",
       "destination": "/api/product?locale=it&slug=:slug"
     },
     {
-      "source": "/en/products/:slug([a-z0-9-]+)",
+      "source": "/en/products/:slug/",
       "destination": "/api/product?locale=en&slug=:slug"
     },
     {
