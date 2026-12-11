@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Quản trị nội dung | OTIB</title>
   <link rel="stylesheet" href="/admin/admin.css">
+  <link rel="stylesheet" href="/_gufram/vi.css">
   <script type="module" src="/admin/admin.js"></script>
 </head>
 <body>
@@ -19,7 +20,7 @@
   <main>
     <div class="intro">
       <h1>Quản trị nội dung</h1>
-      <p>Quản lý catalog tiếng Ý và tiếng Anh của OTIB.</p>
+      <p>Quản lý catalog tiếng Việt và tiếng Anh của OTIB.</p>
     </div>
     <p id="status" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</p>
     <section id="account" class="panel login" aria-labelledby="login-label" hidden>
@@ -136,7 +137,7 @@
                   <button type="button" id="add-variant" class="secondary">Thêm biến thể</button>
                 </fieldset>
                 <div class="locale-switch" aria-label="Ngôn ngữ sản phẩm">
-                  <button class="secondary" type="button" data-product-locale="it" aria-pressed="true">Tiếng Ý</button>
+                  <button class="secondary" type="button" data-product-locale="vi" aria-pressed="true">Tiếng Việt</button>
                   <button class="secondary" type="button" data-product-locale="en" aria-pressed="false">Tiếng Anh</button>
                 </div>
                 <div id="product-locales"></div>
@@ -149,30 +150,51 @@
             </section>
           </div>
         </section>
-    <section id="pages-panel" class="dashboard shop-view" data-view="pages" aria-label="Các trang có thể chỉnh sửa" hidden>
-      <aside class="panel pages">
-        <h2>Trang</h2>
-        <label>Tìm trang<input id="filter" type="search" placeholder="Tên hoặc đường dẫn"></label>
-        <label>Ngôn ngữ<select id="language"><option value="">Tất cả</option><option value="it">Tiếng Ý</option><option value="en">Tiếng Anh</option></select></label>
-        <p id="count" class="muted"></p>
-        <ul id="page-list"></ul>
-      </aside>
-      <section class="panel editor" aria-labelledby="page-title">
-        <div class="editor-heading">
-          <div><h2 id="page-title">Chọn trang để chỉnh sửa</h2><p id="page-path" class="muted"></p></div>
-          <a id="view-page" href="/" target="_blank" rel="noopener" hidden>Xem trang ↗</a>
-        </div>
-        <form id="editor" hidden>
-          <label id="title-row">Tiêu đề<input name="title" maxlength="240"></label>
-          <label id="lead-row">Đoạn mở đầu<textarea name="lead" rows="9" maxlength="5000"></textarea></label>
-          <p class="muted">Để trống một trường để hiển thị nội dung gốc của trường đó.</p>
-          <div class="actions">
-            <button id="publish">Xuất bản</button>
-            <button id="restore" type="button" class="secondary">Khôi phục nội dung gốc</button>
+        <section id="pages-panel" class="shop-view" data-view="pages" hidden>
+          <div class="view-heading">
+            <div><h2>Trang &amp; nội dung</h2><p class="muted">Duyệt các mục trên menu, chọn trang chính hoặc trang con để chỉnh sửa.</p></div>
+            <button type="button" class="secondary" id="shared-content-settings">Menu, bản tin &amp; chính sách</button>
           </div>
-        </form>
-      </section>
-    </section>
+          <div class="editorial-layout">
+            <aside class="panel editorial-tree" aria-label="Cây trang">
+              <label>Ngôn ngữ<select id="editor-locale"><option value="vi">Tiếng Việt</option><option value="en">Tiếng Anh</option></select></label>
+              <label>Tìm trang<input type="search" id="editor-filter" placeholder="Tên trang hoặc URL"></label>
+              <p id="editor-count" class="muted"></p>
+              <div id="editor-tree"></div>
+            </aside>
+            <article class="panel editorial-main" aria-labelledby="doc-title">
+              <header class="editorial-header">
+                <div>
+                  <p class="muted" id="editor-crumb"></p>
+                  <h3 id="doc-title">Chọn một trang để chỉnh sửa</h3>
+                  <p class="muted" id="doc-status"></p>
+                </div>
+                <div class="button-row" id="doc-links"></div>
+              </header>
+              <div id="doc-controls" hidden>
+                <div class="button-row editorial-actions">
+                  <button type="button" id="doc-draft" class="secondary">Lưu nháp</button>
+                  <button type="button" id="doc-publish">Xuất bản</button>
+                  <button type="button" id="doc-reset" class="secondary">Khôi phục bản gốc</button>
+                </div>
+                <nav class="editorial-modes button-row" aria-label="Loại nội dung">
+                  <button type="button" data-doc-mode="text" class="secondary" aria-pressed="true">Văn bản</button>
+                  <button type="button" data-doc-mode="media" class="secondary">Ảnh &amp; mô tả</button>
+                  <button type="button" data-doc-mode="link" class="secondary">Liên kết &amp; PDF</button>
+                  <button type="button" data-doc-mode="layout" class="secondary">Hiện / ẩn khối</button>
+                  <button type="button" data-doc-mode="blocks" class="secondary">Khối bổ sung</button>
+                  <button type="button" data-doc-mode="seo" class="secondary">SEO</button>
+                </nav>
+                <div class="editorial-filter form-grid" id="doc-filter-row">
+                  <label>Vùng trên trang<select id="doc-region"><option value="">Tất cả các vùng</option></select></label>
+                  <label>Lọc trường<input type="search" id="doc-filter" placeholder="Tìm nội dung, ảnh hoặc liên kết"></label>
+                </div>
+                <div id="doc-editor"></div>
+                <button type="button" id="doc-more" class="secondary" hidden>Hiện thêm trường</button>
+              </div>
+            </article>
+          </div>
+        </section>
         <section data-view="media" class="shop-view" hidden>
           <div class="view-heading">
             <h2>Thư viện ảnh &amp; tài liệu</h2>

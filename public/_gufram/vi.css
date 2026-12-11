@@ -1,0 +1,6 @@
+@font-face { font-family: "Be Vietnam Pro"; src: url("/_gufram/fonts/BeVietnamPro-Regular.ttf") format("truetype"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("/_gufram/fonts/BeVietnamPro-Medium.ttf") format("truetype"); font-style: normal; font-weight: 500; font-display: swap; }
+@font-face { font-family: "Be Vietnam Pro"; src: url("/_gufram/fonts/BeVietnamPro-Bold.ttf") format("truetype"); font-style: normal; font-weight: 700; font-display: swap; }
+html[lang="vi"] body, html[lang="vi"] body button, html[lang="vi"] body input,
+html[lang="vi"] body select, html[lang="vi"] body textarea { font-family: "Be Vietnam Pro", "The Future", sans-serif; }
+html[lang="vi"] .g-header__menu-main a { overflow-wrap: anywhere; }

@@ -1,6 +1,6 @@
 # Gufram — bản sao giao diện công khai
 
-Bản chụp tiếng Ý và tiếng Anh từ [gufram.it](https://gufram.it/) ngày 11/12/2026. Thư mục `public/` giữ cấu trúc URL, HTML, CSS responsive, font, ảnh, tài liệu sản phẩm và hiệu ứng chuyển trang của giao diện gốc.
+Bản tiếng Việt và tiếng Anh tái tạo từ bản chụp từ [gufram.it](https://gufram.it/) ngày 11/12/2026. Thư mục `public/` giữ cấu trúc URL, HTML, CSS responsive, font, ảnh, tài liệu sản phẩm và hiệu ứng chuyển trang của giao diện gốc.
 
 ## Chạy cục bộ
 
@@ -18,10 +18,25 @@ Vercel phục vụ `public/` với cấu hình trong `vercel.json`. Build kiểm
 
 Đăng nhập tại `/admin/` bằng tài khoản OTIB đã kích hoạt. Khi dùng tài khoản lần đầu, mở liên kết kích hoạt đã cấp, nhập mật khẩu khởi tạo và đặt mật khẩu mới có ít nhất 6 ký tự.
 
-- **Thương hiệu** chỉnh logo, favicon, tiêu đề, SEO, nhãn menu và thông tin liên hệ theo tiếng Ý hoặc tiếng Anh.
-- **Sản phẩm** quản lý 151 nhóm trang sản phẩm song ngữ đã nhập từ catalog gốc hoặc thêm sản phẩm mới. Nhập ảnh, tài liệu PDF, nhà thiết kế, kích thước, giá theo tiền tệ và biến thể SKU/tồn kho. Lưu nháp để giữ bản đang bán. Xuất bản tạo hoặc cập nhật đường dẫn tiếng Ý và tiếng Anh, kết quả tìm kiếm và danh mục. Gỡ bản xuất bản vẫn giữ bản nháp. Với sản phẩm gốc, gỡ bản chỉnh sửa sẽ hiển thị lại bản gốc.
-- **Trang & nội dung** chỉnh tiêu đề và đoạn mở đầu của các trang đã lưu.
+- **Thương hiệu** chỉnh logo, favicon, tiêu đề, SEO, nhãn menu và thông tin liên hệ theo tiếng Việt hoặc tiếng Anh.
+- **Sản phẩm** quản lý 151 nhóm trang sản phẩm song ngữ đã nhập từ catalog gốc hoặc thêm sản phẩm mới. Nhập ảnh, tài liệu PDF, nhà thiết kế, kích thước, giá theo tiền tệ và biến thể SKU/tồn kho. Lưu nháp để giữ bản đang bán. Xuất bản tạo hoặc cập nhật đường dẫn tiếng Việt và tiếng Anh, kết quả tìm kiếm và danh mục. Gỡ bản xuất bản vẫn giữ bản nháp. Với sản phẩm gốc, gỡ bản chỉnh sửa sẽ hiển thị lại bản gốc.
+- **Trang & nội dung** chứa 296 trang mỗi ngôn ngữ, chia theo sáu mục menu. Mỗi trang có thể sửa văn bản, ảnh, chú thích, URL, tài liệu và metadata, ẩn các khối có sẵn hoặc thêm và sắp xếp khối bổ sung. Trình biên tập hỗ trợ bản nháp, xuất bản và khôi phục bản gốc. Các sản phẩm tạo mới xuất hiện trong cùng cây và mở trình chỉnh sửa sản phẩm.
 - **Thư viện** lưu ảnh PNG, JPG, WebP, AVIF và PDF, tối đa 3 MB mỗi tệp.
 - **Báo giá** nhận yêu cầu từ sản phẩm bật chế độ báo giá và theo dõi trạng thái. Dùng chế độ liên kết mua hàng để chuyển khách sang checkout chính thức của đối tác, theo mô hình trang Gufram.
 
 Admin, dữ liệu catalog và hộp thư báo giá dùng Vercel Functions và Vercel Blob riêng tư. Dữ liệu thương hiệu và bản sản phẩm đã xuất bản được phục vụ riêng cho website. Bản nháp và thông tin liên hệ của khách chỉ có trong API quản trị. Ghi dữ liệu dùng ETag để phát hiện thay đổi đồng thời.
+
+### Cấu trúc Việt–Anh
+
+| Mục | Trang con mỗi ngôn ngữ |
+| --- | ---: |
+| Sản phẩm | 151 |
+| Lịch sử | 7 |
+| Tác giả | 26 |
+| Triển lãm | 49 |
+| Tin tức | 57 |
+| Liên hệ | 0 |
+
+Trang tin và triển lãm dùng chung loại URL sự kiện trong bản Gufram gốc. Cây quản trị nhóm theo mục niêm yết. Menu, bản tin, nhãn và liên kết chính sách cùng thông tin cuối menu được sửa ở **Thương hiệu**. Bản Việt là mặc định ở `/`, bản Anh ở `/en/`. Các URL tiếng Ý cũ chuyển hướng sang trang Việt tương ứng.
+
+Nội dung tiếng Việt được tạo từ bản tiếng Anh với VietAI EnViT5 và hiệu đính các nhãn điều hướng, thông tin chính và các đoạn nguồn còn tiếng Ý. Ảnh, PDF và chính sách liên kết dùng tài liệu từ nguồn. [VietAI EnViT5](https://huggingface.co/VietAI/envit5-translation)

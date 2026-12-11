@@ -34,13 +34,13 @@
   ],
   "functions": {
     "api/product.js": {
-      "includeFiles": "public/{prodotti,en/products}/cactus/index.html"
+      "includeFiles": "public/{san-pham,en/products}/cactus/index.html"
     }
   },
   "rewrites": [
     {
-      "source": "/prodotti/:slug/",
-      "destination": "/api/product?locale=it&slug=:slug"
+      "source": "/san-pham/:slug/",
+      "destination": "/api/product?locale=vi&slug=:slug"
     },
     {
       "source": "/en/products/:slug/",
@@ -49,6 +49,58 @@
     {
       "source": "/catalog-sitemap.xml",
       "destination": "/api/product?format=sitemap"
+    },
+    {
+      "source": "/prodotti/:slug/",
+      "destination": "/api/pages?legacy=/prodotti/:slug/"
+    },
+    {
+      "source": "/storia/:slug/",
+      "destination": "/api/pages?legacy=/storia/:slug/"
+    },
+    {
+      "source": "/autori/:slug/",
+      "destination": "/api/pages?legacy=/autori/:slug/"
+    },
+    {
+      "source": "/mostre/:slug/",
+      "destination": "/api/pages?legacy=/mostre/:slug/"
+    },
+    {
+      "source": "/autore/:slug/",
+      "destination": "/api/pages?legacy=/autore/:slug/"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/prodotti/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/storia/",
+      "destination": "/lich-su/",
+      "permanent": true
+    },
+    {
+      "source": "/autori/",
+      "destination": "/tac-gia/",
+      "permanent": true
+    },
+    {
+      "source": "/mostre/",
+      "destination": "/trien-lam/",
+      "permanent": true
+    },
+    {
+      "source": "/archivio/",
+      "destination": "/tin-tuc/",
+      "permanent": true
+    },
+    {
+      "source": "/contatti/",
+      "destination": "/lien-he/",
+      "permanent": true
     }
   ]
 }

@@ -1,7 +1,8 @@
 import { currencies, locales, sections, requestStatuses, translation } from '/_gufram/catalog-model.js';
 
 const $ = (id) => document.getElementById(id);
-const localeLabels = { it: 'Tiếng Ý', en: 'Tiếng Anh' };
+const localeLabels = { vi: 'Tiếng Việt', en: 'Tiếng Anh' };
+const newsletterFields = { title: 'Nhãn bản tin', first: 'Nhãn tên', last: 'Nhãn họ', email: 'Nhãn email', consent: 'Nội dung đồng ý', submit: 'Nút gửi' };
 const navLabels = ['Sản phẩm', 'Lịch sử', 'Tác giả', 'Triển lãm', 'Tin tức', 'Liên hệ'];
 const statuses = { new: 'Mới', reviewing: 'Đang xử lý', closed: 'Đã đóng' };
 
@@ -22,18 +23,18 @@ const currencyOptions = () => currencies.map((code) => `<option value="${code}">
 const fileURL = (path) => /^\/(?:wp-content\/uploads\/|api\/media\/\?file=)[^/\\].*/.test(path) ? path : '';
 const urlLast = (path) => path.split('/').at(-1);
 
-async function request(path, options) {
+export async function request(path, options) {
   const response = await fetch(path, options);
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || 'Không xử lý được yêu cầu.');
   return result;
 }
 
-const operation = (path, body) => request(path, {
+export const operation = (path, body) => request(path, {
   method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
 });
 
-function upload(file) {
+export function upload(file) {
   const data = new FormData();
   data.append('file', file);
   return request('/api/media/', { method: 'POST', body: data }).then(({ file }) => file);
@@ -47,6 +48,11 @@ function localeForms() {
       <label>Mô tả SEO<textarea name="${locale}-description" maxlength="320" rows="2"></textarea></label>
       <label>Địa chỉ công ty<input name="${locale}-address" maxlength="500"></label>
       <label>URL chính sách bảo mật<input name="${locale}-privacy" type="url" maxlength="800"></label>
+      <label>Nhãn quyền riêng tư<input name="${locale}-privacyLabel" maxlength="100"></label>
+      <label>Dòng thông tin cuối menu<textarea name="${locale}-footer" maxlength="500" rows="2"></textarea></label>
+      <details><summary>Biểu mẫu bản tin</summary>
+        ${Object.entries(newsletterFields).map(([key, label]) => `<label>${label}${key === 'consent' ? `<textarea name="${locale}-nl-${key}" maxlength="1200" rows="3"></textarea>` : `<input name="${locale}-nl-${key}" maxlength="65">`}</label>`).join('')}
+      </details>
       <details><summary>Nhãn menu</summary>
         ${sections.map((key, i) => `<label>${navLabels[i]}<input name="${locale}-${key}" maxlength="36"></label>`).join('')}
       </details>
@@ -141,7 +147,7 @@ function productLocale(locale) {
   for (const tab of document.querySelectorAll('[data-product-locale]')) tab.setAttribute('aria-pressed', tab.dataset.productLocale === locale);
 }
 
-export function workspace(setStatus) {
+export function workspace(setStatus, updatePageProducts) {
   const brandForm = $('brand-form');
   const productForm = $('product-form');
   const field = (form, name) => form.elements.namedItem(name);
@@ -238,7 +244,7 @@ export function workspace(setStatus) {
     field(productForm, 'gallery').value = (record.gallery ?? []).join('\n');
     for (const locale of locales) productLocaleValues(record, locale);
     $('variants').replaceChildren(...(record.variants ?? []).map(variantRow));
-    productLocale('it');
+    productLocale('vi');
     productForm.hidden = false;
     renderGallery();
     productList();
@@ -248,7 +254,7 @@ export function workspace(setStatus) {
   function slugFromTitle() {
     const slug = field(productForm, 'slug');
     if (slug.readOnly || slug.value.trim()) return;
-    const title = field(productForm, 'it-title').value || field(productForm, 'en-title').value;
+    const title = field(productForm, 'vi-title').value || field(productForm, 'en-title').value;
     slug.value = title.toLowerCase().normalize('NFD').replace(/\p{Mark}/gu, '')
       .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90).replace(/-$/, '');
   }
@@ -273,6 +279,7 @@ export function workspace(setStatus) {
       const saved = await operation('/api/admin/', { ...body, action, id, version: current.version });
       current.version = saved.version;
       current.products[saved.record.draft.id] = saved.record;
+      updatePageProducts(current.products);
       selectProduct(saved.record.draft);
       renderStats();
       setStatus(action === 'product-publish' ? 'Đã xuất bản lên catalog.' : action === 'product-unpublish' ? 'Đã gỡ bản xuất bản.' : 'Đã lưu bản nháp.');
@@ -286,7 +293,8 @@ export function workspace(setStatus) {
     for (const key of ['logo', 'favicon', 'email', 'phone', 'currency']) field(brandForm, key).value = settings[key] ?? (key === 'currency' ? 'EUR' : '');
     for (const locale of locales) {
       const copy = settings.i18n?.[locale] ?? {};
-      for (const key of ['title', 'description', 'address', 'privacy']) field(brandForm, `${locale}-${key}`).value = copy[key] ?? '';
+      for (const key of ['title', 'description', 'address', 'privacy', 'privacyLabel', 'footer']) field(brandForm, `${locale}-${key}`).value = copy[key] ?? '';
+      for (const key of Object.keys(newsletterFields)) field(brandForm, `${locale}-nl-${key}`).value = copy.newsletter?.[key] ?? '';
       for (const key of sections) field(brandForm, `${locale}-${key}`).value = copy.nav?.[key] ?? '';
     }
     brandPreview();
@@ -307,7 +315,8 @@ export function workspace(setStatus) {
       const get = (key) => field(brandForm, key).value;
       const settings = Object.fromEntries(['logo', 'favicon', 'email', 'phone', 'currency'].map((key) => [key, get(key)]));
       settings.i18n = Object.fromEntries(locales.map((locale) => [locale, {
-        ...Object.fromEntries(['title', 'description', 'address', 'privacy'].map((key) => [key, get(`${locale}-${key}`)])),
+        ...Object.fromEntries(['title', 'description', 'address', 'privacy', 'privacyLabel', 'footer'].map((key) => [key, get(`${locale}-${key}`)])),
+        newsletter: Object.fromEntries(Object.keys(newsletterFields).map((key) => [key, get(`${locale}-nl-${key}`)])),
         nav: Object.fromEntries(sections.map((key) => [key, get(`${locale}-${key}`)])),
       }]));
       const result = await operation('/api/admin/', { action: 'settings', version: current.version, settings });
@@ -482,8 +491,16 @@ export function workspace(setStatus) {
   onLoad('refresh-quotes', loadQuotes);
 
   return {
+    openProduct(id, locale) {
+      const record = current?.products[id]?.draft;
+      if (!record) return;
+      view('products');
+      selectProduct(record);
+      productLocale(locale);
+    },
     async load() {
       current = await request('/api/admin/?section=shop');
+      updatePageProducts(current.products);
       renderStats();
       renderBrand();
       productList();

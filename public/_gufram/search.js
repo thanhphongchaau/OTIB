@@ -2,7 +2,7 @@
   const normalize = (value) => value
     .toLowerCase()
     .normalize('NFD')
-    .replace(/\p{Mark}/gu, '');
+    .replace(/\p{Mark}/gu, '').replaceAll('đ', 'd');
 
   const escapeHtml = (value) => value.replace(/[&<>"']/g, (character) => ({
     '&': '&amp;',
@@ -26,7 +26,7 @@
       throw error;
     });
 
-    const locale = language.toLowerCase().startsWith('en') ? 'en' : 'it';
+    const locale = language.toLowerCase().startsWith('en') ? 'en' : 'vi';
     const { augmentSearch } = await import('/_gufram/shop.js');
     const entries = await augmentSearch((await searchIndex)[locale], locale);
     return entries
@@ -52,6 +52,6 @@
 
 window.otibCopy = import('/_gufram/content.js').then(({ pageCopy }) => {
   const copy = pageCopy();
-  if (location.pathname !== '/' && location.pathname !== '/en/') copy.load(location.pathname);
+  copy.load(location.pathname);
   return copy;
 });

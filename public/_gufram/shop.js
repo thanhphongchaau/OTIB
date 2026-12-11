@@ -1,12 +1,12 @@
 import { localeFor, locales, sections, translation } from './catalog-model.js';
 
 const language = {
-  it: {
-    buy: 'Acquista', quote: 'Richiedi un preventivo', name: 'Nome', country: 'Paese di destinazione',
-    quantity: 'Quantità', notes: 'Note', consent: 'Acconsento all’uso dei miei dati per rispondere alla richiesta.',
-    send: 'Invia richiesta', received: 'Richiesta ricevuta.', failure: 'Invio non riuscito. Riprova.',
-    sku: 'Variante', stock: 'Disponibile', sold: 'Non disponibile', spec: 'Scarica la scheda PDF',
-    material: 'Materiali', size: 'Dimensioni',
+  vi: {
+    buy: 'Mua hàng', quote: 'Yêu cầu báo giá', name: 'Họ tên', country: 'Quốc gia nhận hàng',
+    quantity: 'Số lượng', notes: 'Ghi chú', consent: 'Tôi đồng ý cho sử dụng thông tin để phản hồi yêu cầu này.',
+    send: 'Gửi yêu cầu', received: 'Đã nhận yêu cầu.', failure: 'Gửi thất bại. Vui lòng thử lại.',
+    sku: 'Biến thể', stock: 'Còn hàng', sold: 'Hết hàng', spec: 'Tải tài liệu kỹ thuật PDF',
+    material: 'Vật liệu', size: 'Kích thước',
   },
   en: {
     buy: 'Purchase', quote: 'Request a quote', name: 'Name', country: 'Destination country',
@@ -88,11 +88,24 @@ function applyBrand(settings, path) {
       links[i].textContent = label;
     }
   });
-  if (site.privacy) {
-    const policy = document.querySelector('.g-header__policy a');
-    if (policy) policy.href = site.privacy;
+  const policy = document.querySelector('.g-header__policy a');
+  if (policy && site.privacy) policy.href = site.privacy;
+  if (policy && site.privacyLabel) policy.textContent = site.privacyLabel;
+  const newsletter = site.newsletter ?? {};
+  for (const [selector, value] of [
+    ['.g-header__menu-tabs button[js-nl-btn] span:nth-child(2)', newsletter.title],
+    ['.g-header__logo > span:nth-child(3)', newsletter.title],
+    ['.g-header__nl-form label[for="g-privacy"]', newsletter.consent],
+    ['.g-header__nl-form button span', newsletter.submit],
+  ]) {
+    const item = document.querySelector(selector);
+    if (item && value) item.textContent = value;
   }
-  if (path === '/contatti/' || path === '/en/contact/') {
+  for (const [name, value] of [['MERGE3', newsletter.first], ['MERGE2', newsletter.last], ['MERGE0', newsletter.email]]) {
+    const input = document.querySelector(`.g-header__nl-form input[name="${name}"]`);
+    if (input && value) input.placeholder = value;
+  }
+  if (path === '/lien-he/' || path === '/en/contact/') {
     for (const [selector, value, link] of [
       ['a[href^="mailto:"]', settings.email, settings.email ? 'mailto:' + settings.email : ''],
       ['a[href^="tel:"]', settings.phone, settings.phone ? 'tel:' + settings.phone.replace(/\s/g, '') : ''],
@@ -103,10 +116,10 @@ function applyBrand(settings, path) {
       if (contact) { contact.textContent = value; contact.href = link; }
     }
   }
-  if (site.address || settings.email || settings.phone) {
+  if (site.footer || site.address || settings.email || settings.phone) {
     const contact = document.querySelector('.g-header__copy');
     if (contact) {
-      contact.replaceChildren(node('span', '', site.address || site.title || 'Gufram'));
+      contact.replaceChildren(node('span', '', site.footer || site.address || site.title || 'Gufram'));
       for (const [scheme, value] of [['mailto:', settings.email], ['tel:', settings.phone]]) {
         if (!value) continue;
         const link = node('a', '', value);

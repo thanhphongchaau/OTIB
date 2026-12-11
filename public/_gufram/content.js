@@ -1,11 +1,6 @@
 import { applyShop, shopSnapshot } from './shop.js';
 
-export const listingPages = [
-  ['/storia/', 'Storia'], ['/autori/', 'Autori'], ['/mostre/', 'Mostre'],
-  ['/archivio/', 'News'], ['/contatti/', 'Contatti'],
-  ['/en/history/', 'History'], ['/en/authors/', 'Authors'], ['/en/exhibitions/', 'Exhibitions'],
-  ['/en/archive/', 'News'], ['/en/contact/', 'Contacts'],
-];
+import { describeFields, displayDocument } from './page-fields.js';
 
 export function fields(container) {
   return {
@@ -30,7 +25,8 @@ export function pageCopy() {
     load,
     async apply(container, path) {
       await shopSnapshot();
-      const copy = path === '/' || path === '/en/' ? {} : await load(path);
+      const copy = await load(path);
+      const boundFields = copy.document ? describeFields(container) : undefined;
       const elements = fields(container);
       for (const name of ['title', 'lead']) {
         if (copy[name] && elements[name]) elements[name].textContent = copy[name];
@@ -40,6 +36,7 @@ export function pageCopy() {
         if (pageName && pageName !== 'false') container.setAttribute('data-page-name', copy.title);
       }
       await applyShop(container, path);
+      displayDocument(container, path, copy.document, boundFields);
     },
   };
 }

@@ -1,0 +1,13 @@
+[data-cms-hidden] { display: none !important; }
+.cms-extra { margin: 1.25rem 0; }
+.cms-extra-body { display: grid; gap: 1rem; }
+.cms-extra-body h2 { font-size: 1.2em; line-height: 1.25; }
+.cms-extra-body p { white-space: pre-line; }
+.cms-extra-body img { width: min(100%, 50rem); height: auto; object-fit: contain; }
+.cms-extra-body a { color: inherit; text-decoration: underline; text-underline-offset: .16em; }
+.cms-extra-floating {
+  position: fixed; inset-inline-start: 1rem; inset-block-end: 6rem; z-index: 4;
+  max-width: min(34rem, calc(100vw - 2rem)); margin: 0; background: #fff; color: #000; border: 1px solid;
+}
+.cms-extra-floating summary { cursor: pointer; padding: .65rem .8rem; }
+.cms-extra-floating .cms-extra-body { max-height: 50vh; overflow: auto; padding: .75rem; }

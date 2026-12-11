@@ -16,10 +16,11 @@ export async function GET(request) {
     return new Response(sitemap, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
   }
   const slug = url.searchParams.get('slug') ?? '';
-  const locale = url.searchParams.get('locale') === 'en' ? 'en' : 'it';
+  const locale = url.searchParams.get('locale') === 'en' ? 'en' : 'vi';
   const record = routeSlug.test(slug) ? findLiveProduct(site, routeFor(slug, locale)) : null;
-  if (!record) return new Response(locale === 'en' ? 'Product not found.' : 'Prodotto non trovato.', { status: 404 });
-  return new Response(await renderProduct(record, site.settings, locale, url.origin), {
+  if (!record) return new Response(locale === 'en' ? 'Product not found.' : 'Không tìm thấy sản phẩm.', { status: 404 });
+  const { legacyItalian, ...published } = record;
+  return new Response(await renderProduct(published, site.settings, locale, url.origin), {
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' },
   });
 }
