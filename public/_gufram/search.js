@@ -48,3 +48,9 @@
 
   window.guframSearch = { query };
 })();
+
+window.otibCopy = import('/_gufram/content.js').then(({ pageCopy }) => {
+  const copy = pageCopy();
+  if (location.pathname !== '/' && location.pathname !== '/en/') copy.load(location.pathname);
+  return copy;
+});

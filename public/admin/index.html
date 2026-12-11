@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Quản trị nội dung | OTIB</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script type="module" src="/admin/admin.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">OTIB</a>
+    <nav aria-label="Liên kết quản trị">
+      <a href="/" target="_blank" rel="noopener">Xem website ↗</a>
+      <button id="logout" type="button" class="secondary" hidden>Đăng xuất</button>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Quản trị nội dung</h1>
+      <p>Chỉnh sửa bản tiếng Ý và tiếng Anh của website.</p>
+    </div>
+    <p id="status" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</p>
+    <section id="account" class="panel login" aria-labelledby="login-label" hidden>
+      <h2 id="login-label">Đăng nhập</h2>
+      <p id="setup-note" hidden>Dùng mật khẩu khởi tạo và đặt mật khẩu mới để kích hoạt tài khoản.</p>
+      <form id="login">
+        <label>Tên đăng nhập<input id="username" name="username" autocomplete="username" required></label>
+        <label id="password-label">Mật khẩu<input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+        <label id="activation-row" hidden>Mã kích hoạt<input name="activation" type="password" autocomplete="off" spellcheck="false" maxlength="48"></label>
+        <label id="new-password-row" hidden>Mật khẩu mới<input name="newPassword" type="password" autocomplete="new-password" minlength="14" maxlength="128" placeholder="Ít nhất 14 ký tự"></label>
+        <button id="login-button">Đăng nhập</button>
+      </form>
+    </section>
+    <section id="dashboard" class="dashboard" aria-label="Các trang có thể chỉnh sửa" hidden>
+      <aside class="panel pages">
+        <h2>Trang</h2>
+        <label>Tìm trang<input id="filter" type="search" placeholder="Tên hoặc đường dẫn"></label>
+        <label>Ngôn ngữ<select id="language"><option value="">Tất cả</option><option value="it">Tiếng Ý</option><option value="en">Tiếng Anh</option></select></label>
+        <p id="count" class="muted"></p>
+        <ul id="page-list"></ul>
+      </aside>
+      <section class="panel editor" aria-labelledby="page-title">
+        <div class="editor-heading">
+          <div><h2 id="page-title">Chọn trang để chỉnh sửa</h2><p id="page-path" class="muted"></p></div>
+          <a id="view-page" href="/" target="_blank" rel="noopener" hidden>Xem trang ↗</a>
+        </div>
+        <form id="editor" hidden>
+          <label id="title-row">Tiêu đề<input name="title" maxlength="240"></label>
+          <label id="lead-row">Đoạn mở đầu<textarea name="lead" rows="9" maxlength="5000"></textarea></label>
+          <p class="muted">Để trống một trường để hiển thị nội dung gốc của trường đó.</p>
+          <div class="actions">
+            <button id="publish">Xuất bản</button>
+            <button id="restore" type="button" class="secondary">Khôi phục nội dung gốc</button>
+          </div>
+        </form>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

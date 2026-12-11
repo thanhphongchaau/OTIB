@@ -2,3 +2,5 @@
 .DS_Store
 public/_gufram/deployment.json
 *.partial
+node_modules/
+.env*
