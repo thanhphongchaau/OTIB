@@ -1,4 +1,5 @@
 import { fields, listingPages } from '/_gufram/content.js';
+import { workspace } from './workspace.js';
 
 const $ = (id) => document.getElementById(id);
 const login = $('login');
@@ -11,6 +12,7 @@ let selected;
 let selectionRequest;
 let version;
 let needsSetup;
+const shop = workspace(setStatus);
 
 function setStatus(message, error = false) {
   $('status').textContent = message;
@@ -59,6 +61,7 @@ async function showDashboard() {
     pages = [...menu, ...index.it, ...index.en].filter(({ title }) => title);
   }
   filter();
+  await shop.load();
 }
 
 function filter() {

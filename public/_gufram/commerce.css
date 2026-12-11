@@ -1,0 +1,37 @@
+.g-flow.-active .otib-flow-card, .g-flow.-active .otib-flow-card img { pointer-events: auto; }
+.otib-brand-slot { position: relative; }
+.otib-brand-slot > svg { opacity: 0; }
+.otib-brand-slot > .otib-site-logo { position: absolute; width: 100%; height: 100%; inset: 0; object-fit: contain; }
+.otib-product { padding: 100px 16px 48px; }
+.otib-product-picture { display: grid; min-height: 12rem; place-items: center; background: white; }
+.otib-product-picture img { width: 100%; aspect-ratio: 1; max-height: 67vh; object-fit: contain; }
+.otib-product-back { display: inline-block; min-height: 36px; color: inherit; }
+.otib-product-copy { padding: 24px 0 0; }
+.otib-product-kicker { font-size: .8rem; text-transform: uppercase; letter-spacing: .07em; }
+.otib-product-byline { border-bottom: 1px solid; margin: 16px 0; padding-bottom: 12px; }
+.otib-product-lead { max-width: 55ch; margin-top: 18px; }
+.otib-product-thumbnails { display: flex; border-block: 1px solid; align-items: center; gap: 8px; overflow-x: auto; }
+.otib-product-thumbnails button { min-width: 58px; height: 57px; background: white; border: 0; border-bottom: 2px solid transparent; }
+.otib-product-thumbnails button[aria-pressed="true"] { border-color: #000; }
+.otib-product-thumbnails img { max-width: 100%; height: 100%; object-fit: contain; }
+.otib-product-details { margin-top: 24px; }
+.otib-product-details p { margin-top: 8px; white-space: pre-line; }
+.otib-commercial { display: grid; gap: 12px; align-items: start; justify-items: start; margin-block: 20px; }
+.otib-buy { display: inline-flex; padding: 11px 22px; min-height: 44px; color: white; background: #000; align-items: center; border: 1px solid #000; cursor: pointer; }
+.otib-buy:hover { background: #333; }
+.otib-spec { text-decoration: underline; text-underline-offset: .15em; }
+.otib-price, .otib-product-fact { font-weight: 500; }
+.otib-commercial input, .otib-commercial select, .otib-commercial textarea { padding: 8px; min-height: 42px; font: inherit; border: 1px solid #555; width: 100%; color: #000; background: #fff; }
+.otib-variant { display: grid; gap: 4px; }
+.otib-quote { width: 100%; }
+.otib-quote form { margin-top: 12px; display: grid; gap: 8px; width: min(100%, 30rem); }
+.otib-quote form label { display: grid; gap: 3px; }
+.otib-quote form .otib-consent { display: flex; align-items: center; }
+.otib-consent input[type="checkbox"] { width: 1rem; min-height: 1rem; flex: 0 0 1rem; margin-right: 7px; }
+.otib-quote input.otib-trap { position: absolute; width: 1px; height: 1px; min-height: 0; opacity: 0; pointer-events: none; }
+.otib-message { min-height: 1.2rem; }
+@media (min-width: 1024px) {
+  .otib-product { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; padding-inline: 24px; }
+  .otib-product-media { position: sticky; top: 100px; align-self: start; }
+  .otib-product-copy { padding: 0 0 0 16px; }
+}

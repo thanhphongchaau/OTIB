@@ -4,6 +4,8 @@ import { access, writeFile } from 'node:fs/promises';
 await Promise.all([
   'index.html',
   'en/index.html',
+  'admin/index.html',
+  'admin/workspace.js',
   '_gufram/search-index.json',
   'wp-content/themes/gufram/static/css/style.css',
   'wp-content/themes/gufram/static/js/script.js',

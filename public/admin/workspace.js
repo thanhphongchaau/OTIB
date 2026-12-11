@@ -1,0 +1,493 @@
+import { currencies, locales, sections, requestStatuses, translation } from '/_gufram/catalog-model.js';
+
+const $ = (id) => document.getElementById(id);
+const localeLabels = { it: 'Tiếng Ý', en: 'Tiếng Anh' };
+const navLabels = ['Sản phẩm', 'Lịch sử', 'Tác giả', 'Triển lãm', 'Tin tức', 'Liên hệ'];
+const statuses = { new: 'Mới', reviewing: 'Đang xử lý', closed: 'Đã đóng' };
+
+function elt(tag, cls, content = '') {
+  const element = document.createElement(tag);
+  if (cls) element.className = cls;
+  element.textContent = content;
+  return element;
+}
+
+function control(label, input) {
+  const wrapper = elt('label', '', label);
+  wrapper.append(input);
+  return wrapper;
+}
+
+const currencyOptions = () => currencies.map((code) => `<option value="${code}">${code}</option>`).join('');
+const fileURL = (path) => /^\/(?:wp-content\/uploads\/|api\/media\/\?file=)[^/\\].*/.test(path) ? path : '';
+const urlLast = (path) => path.split('/').at(-1);
+
+async function request(path, options) {
+  const response = await fetch(path, options);
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || 'Không xử lý được yêu cầu.');
+  return result;
+}
+
+const operation = (path, body) => request(path, {
+  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+});
+
+function upload(file) {
+  const data = new FormData();
+  data.append('file', file);
+  return request('/api/media/', { method: 'POST', body: data }).then(({ file }) => file);
+}
+
+function localeForms() {
+  $('brand-locales').innerHTML = locales.map((locale) => `
+    <fieldset class="locale-fields">
+      <legend>${localeLabels[locale]}</legend>
+      <label>Tiêu đề website<input name="${locale}-title" maxlength="100"></label>
+      <label>Mô tả SEO<textarea name="${locale}-description" maxlength="320" rows="2"></textarea></label>
+      <label>Địa chỉ công ty<input name="${locale}-address" maxlength="500"></label>
+      <label>URL chính sách bảo mật<input name="${locale}-privacy" type="url" maxlength="800"></label>
+      <details><summary>Nhãn menu</summary>
+        ${sections.map((key, i) => `<label>${navLabels[i]}<input name="${locale}-${key}" maxlength="36"></label>`).join('')}
+      </details>
+    </fieldset>`).join('');
+
+  $('product-locales').innerHTML = locales.map((locale) => `
+    <fieldset class="locale-fields" data-locale-fields="${locale}" ${locale === 'en' ? 'hidden' : ''}>
+      <legend>${localeLabels[locale]}</legend>
+      <label>Tên sản phẩm<input name="${locale}-title" maxlength="160"></label>
+      <label>Đoạn giới thiệu<textarea name="${locale}-lead" maxlength="1000" rows="3"></textarea></label>
+      <label>Mô tả chi tiết<textarea name="${locale}-description" maxlength="10000" rows="6"></textarea></label>
+      <label>URL mua hàng tại cửa hàng đối tác<input name="${locale}-shopUrl" type="url" maxlength="800"></label>
+      <details><summary>SEO của sản phẩm</summary>
+        <label>Tiêu đề SEO<input name="${locale}-seoTitle" maxlength="100"></label>
+        <label>Mô tả SEO<textarea name="${locale}-seoDescription" maxlength="320" rows="2"></textarea></label>
+      </details>
+    </fieldset>`).join('');
+}
+
+function priceRow(currency = 'EUR', price = '') {
+  const row = elt('div', 'price-row');
+  const select = elt('select');
+  select.dataset.code = '';
+  select.innerHTML = currencyOptions();
+  select.value = currency;
+  const amount = elt('input');
+  amount.dataset.amount = '';
+  amount.inputMode = 'decimal';
+  amount.value = price;
+  const remove = elt('button', 'secondary', 'Bỏ giá');
+  remove.type = 'button';
+  remove.addEventListener('click', () => row.remove());
+  row.append(control('Tiền tệ', select), control('Giá niêm yết', amount), remove);
+  return row;
+}
+
+function variantRow(variant = {}) {
+  const row = elt('div', 'variant-row');
+  const input = (tag, value = '', type = 'text') => {
+    const field = elt('input');
+    field.dataset[tag] = '';
+    field.value = value;
+    field.type = type;
+    return field;
+  };
+  const code = input('sku', variant.sku);
+  code.required = true;
+  code.maxLength = 60;
+  const stock = input('stock', variant.stock ?? '', 'number');
+  stock.min = 0;
+  stock.max = 999999;
+  const label = input('label', variant.label);
+  label.maxLength = 100;
+  const image = input('image', variant.image);
+  const fields = elt('div', 'form-grid');
+  fields.append(control('SKU', code), control('Tên màu / chất liệu', label), control('Tồn kho', stock), control('URL ảnh biến thể', image));
+  const prices = elt('div');
+  for (const [currency, amount] of Object.entries(variant.prices ?? {})) prices.append(priceRow(currency, amount));
+  const actions = elt('div', 'button-row');
+  const add = elt('button', 'secondary', 'Thêm giá theo tiền tệ');
+  add.type = 'button';
+  add.addEventListener('click', () => {
+    const used = new Set([...prices.querySelectorAll('select')].map(({ value }) => value));
+    const next = currencies.find((currency) => !used.has(currency));
+    if (next) prices.append(priceRow(next));
+  });
+  const remove = elt('button', 'secondary', 'Bỏ biến thể');
+  remove.type = 'button';
+  remove.addEventListener('click', () => row.remove());
+  actions.append(add, remove);
+  row.append(fields, prices, actions);
+  return row;
+}
+
+function getVariants() {
+  return [...$('variants').children].map((row) => {
+    const get = (tag) => row.querySelector(`[data-${tag}]`).value;
+    const prices = {};
+    for (const price of row.querySelectorAll('.price-row')) {
+      const value = price.querySelector('[data-amount]').value.trim();
+      const currency = price.querySelector('[data-code]').value;
+      if (!value) continue;
+      if (Object.hasOwn(prices, currency)) throw new Error(`Mỗi biến thể chỉ có một giá ${currency}.`);
+      prices[currency] = value;
+    }
+    return { sku: get('sku'), label: get('label'), stock: get('stock'), image: get('image'), prices };
+  });
+}
+
+function productLocale(locale) {
+  for (const panel of document.querySelectorAll('[data-locale-fields]')) panel.hidden = panel.dataset.localeFields !== locale;
+  for (const tab of document.querySelectorAll('[data-product-locale]')) tab.setAttribute('aria-pressed', tab.dataset.productLocale === locale);
+}
+
+export function workspace(setStatus) {
+  const brandForm = $('brand-form');
+  const productForm = $('product-form');
+  const field = (form, name) => form.elements.namedItem(name);
+  const productKeys = ['slug', 'category', 'author', 'year', 'materials', 'dimensions', 'spec', 'offerMode'];
+  const productText = ['title', 'lead', 'description', 'seoTitle', 'seoDescription', 'shopUrl'];
+  let current = null;
+  let selected = null;
+  let shown = 24;
+  let mediaCursor;
+  let quoteCursor;
+  localeForms();
+  document.querySelector('[data-currencies]').innerHTML = currencyOptions();
+
+  function renderStats() {
+    const records = Object.values(current.products);
+    const archived = new Set(current.archive.map(({ id }) => id));
+    $('catalog-count').textContent = current.archive.length + records.filter(({ draft }) => !archived.has(draft.id)).length;
+    $('live-count').textContent = records.filter(({ live }) => live).length;
+    $('draft-count').textContent = records.filter(({ draft, live }) => JSON.stringify(draft) !== JSON.stringify(live)).length;
+  }
+
+  function productList() {
+    if (!current) return;
+    const term = $('product-filter').value.trim().toLocaleLowerCase();
+    const status = $('product-filter-status').value;
+    const archive = new Map(current.archive.map((record) => [record.id, record]));
+    const items = Object.values(current.products).map((record) => record.draft)
+      .concat(current.archive.filter(({ id }) => !Object.hasOwn(current.products, id)));
+    const matches = items.filter((record) => {
+      const authored = current.products[record.id];
+      if (status === 'archive' && !archive.has(record.id)) return false;
+      if (status === 'live' && !authored?.live) return false;
+      if (status === 'draft' && (!authored || JSON.stringify(authored.live) === JSON.stringify(authored.draft))) return false;
+      const terms = [record.slug, record.category, record.author, ...locales.map((locale) => translation(record, locale).title),
+        ...record.variants.map(({ sku }) => sku)];
+      return terms.join(' ').toLocaleLowerCase().includes(term);
+    });
+    $('product-count').textContent = `${matches.length} sản phẩm`;
+    $('more-products').hidden = matches.length <= shown;
+    $('product-list').replaceChildren(...matches.slice(0, shown).map((item) => {
+      const row = elt('li');
+      const button = elt('button', 'secondary');
+      button.type = 'button';
+      if (selected?.id === item.id) button.setAttribute('aria-current', 'true');
+      if (fileURL(item.gallery[0])) {
+        const image = elt('img');
+        image.src = item.gallery[0];
+        image.alt = '';
+        image.loading = 'lazy';
+        button.append(image);
+      }
+      const name = elt('span', '', translation(item, 'en').title || item.slug);
+      name.append(elt('small', '', current.products[item.id]?.live ? 'Đã xuất bản' : archive.has(item.id) ? 'Catalog gốc' : 'Bản nháp'));
+      button.append(name);
+      button.addEventListener('click', () => selectProduct(item));
+      row.append(button);
+      return row;
+    }));
+  }
+
+  function productLocaleValues(source, locale) {
+    for (const key of productText) field(productForm, `${locale}-${key}`).value = source.i18n?.[locale]?.[key] ?? '';
+  }
+
+  function renderGallery() {
+    $('gallery-preview').replaceChildren(...field(productForm, 'gallery').value.split(/\r?\n/).map((value) => fileURL(value.trim())).filter(Boolean).map((path) => {
+      const picture = elt('img');
+      picture.src = path;
+      picture.alt = '';
+      picture.loading = 'lazy';
+      return picture;
+    }));
+  }
+
+  function selectProduct(source) {
+    selected = source;
+    const record = source ?? {};
+    const stored = current.products[record.id];
+    $('product-heading').textContent = translation(record, 'en').title || 'Sản phẩm mới';
+    $('product-state').textContent = stored?.live
+      ? (JSON.stringify(stored.draft) === JSON.stringify(stored.live) ? 'Đã xuất bản' : 'Có bản nháp chưa xuất bản')
+      : stored ? 'Bản nháp' : record.id ? 'Sản phẩm catalog gốc' : '';
+    $('unpublish').hidden = !stored?.live;
+    const routes = (stored?.live ?? (record.id?.startsWith('archive:') ? record : {})).routes ?? {};
+    $('product-buttons').replaceChildren(...Object.entries(routes).map(([locale, path]) => {
+      const link = elt('a', '', `${locale.toUpperCase()} ↗`);
+      link.href = path;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      return link;
+    }));
+    for (const key of productKeys) field(productForm, key).value = record[key] ?? (key === 'offerMode' ? 'off' : '');
+    field(productForm, 'slug').readOnly = Boolean(record.id);
+    field(productForm, 'gallery').value = (record.gallery ?? []).join('\n');
+    for (const locale of locales) productLocaleValues(record, locale);
+    $('variants').replaceChildren(...(record.variants ?? []).map(variantRow));
+    productLocale('it');
+    productForm.hidden = false;
+    renderGallery();
+    productList();
+    if (window.matchMedia('(max-width: 680px)').matches) $('product-editor-section').scrollIntoView({ block: 'start' });
+  }
+
+  function slugFromTitle() {
+    const slug = field(productForm, 'slug');
+    if (slug.readOnly || slug.value.trim()) return;
+    const title = field(productForm, 'it-title').value || field(productForm, 'en-title').value;
+    slug.value = title.toLowerCase().normalize('NFD').replace(/\p{Mark}/gu, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 90).replace(/-$/, '');
+  }
+
+  function writeProduct() {
+    return {
+      ...Object.fromEntries(productKeys.map((key) => [key, field(productForm, key).value])),
+      gallery: field(productForm, 'gallery').value.split(/\r?\n/).map((line) => line.trim()).filter(Boolean),
+      variants: getVariants(),
+      i18n: Object.fromEntries(locales.map((locale) => [locale, Object.fromEntries(productText.map((key) =>
+        [key, field(productForm, `${locale}-${key}`).value]))])),
+    };
+  }
+
+  async function saveProduct(action) {
+    const actionButtons = [...productForm.querySelectorAll('[type="submit"], #unpublish')];
+    actionButtons.forEach((button) => { button.disabled = true; });
+    try {
+      slugFromTitle();
+      const id = selected?.id;
+      const body = action === 'product-unpublish' ? {} : { product: writeProduct() };
+      const saved = await operation('/api/admin/', { ...body, action, id, version: current.version });
+      current.version = saved.version;
+      current.products[saved.record.draft.id] = saved.record;
+      selectProduct(saved.record.draft);
+      renderStats();
+      setStatus(action === 'product-publish' ? 'Đã xuất bản lên catalog.' : action === 'product-unpublish' ? 'Đã gỡ bản xuất bản.' : 'Đã lưu bản nháp.');
+    } catch (error) {
+      setStatus(error.message, true);
+    } finally { actionButtons.forEach((button) => { button.disabled = false; }); }
+  }
+
+  function renderBrand() {
+    const { settings } = current;
+    for (const key of ['logo', 'favicon', 'email', 'phone', 'currency']) field(brandForm, key).value = settings[key] ?? (key === 'currency' ? 'EUR' : '');
+    for (const locale of locales) {
+      const copy = settings.i18n?.[locale] ?? {};
+      for (const key of ['title', 'description', 'address', 'privacy']) field(brandForm, `${locale}-${key}`).value = copy[key] ?? '';
+      for (const key of sections) field(brandForm, `${locale}-${key}`).value = copy.nav?.[key] ?? '';
+    }
+    brandPreview();
+  }
+
+  function brandPreview() {
+    const preview = $('brand-preview');
+    const path = fileURL(field(brandForm, 'logo').value);
+    preview.hidden = !path;
+    if (path) preview.src = path;
+  }
+
+  async function saveBrand(event) {
+    event.preventDefault();
+    const button = brandForm.querySelector('[type="submit"]');
+    button.disabled = true;
+    try {
+      const get = (key) => field(brandForm, key).value;
+      const settings = Object.fromEntries(['logo', 'favicon', 'email', 'phone', 'currency'].map((key) => [key, get(key)]));
+      settings.i18n = Object.fromEntries(locales.map((locale) => [locale, {
+        ...Object.fromEntries(['title', 'description', 'address', 'privacy'].map((key) => [key, get(`${locale}-${key}`)])),
+        nav: Object.fromEntries(sections.map((key) => [key, get(`${locale}-${key}`)])),
+      }]));
+      const result = await operation('/api/admin/', { action: 'settings', version: current.version, settings });
+      current.settings = result.settings;
+      current.version = result.version;
+      renderBrand();
+      setStatus('Đã áp dụng cấu hình thương hiệu.');
+    } catch (error) { setStatus(error.message, true); }
+    finally { button.disabled = false; }
+  }
+
+  function bindUpload(id, finished) {
+    const input = $(id);
+    input.addEventListener('change', async () => {
+      const files = [...input.files];
+      if (!files.length) return;
+      const old = selected;
+      const buttons = [...(input.form?.querySelectorAll('[type="submit"]') ?? [])];
+      buttons.forEach((button) => { button.disabled = true; });
+      input.disabled = true;
+      setStatus('Đang tải tệp lên…');
+      const uploaded = [];
+      try {
+        for (const file of files.slice(0, 16)) uploaded.push(await upload(file));
+        if (!input.form || input.form !== productForm || selected === old) await finished(uploaded);
+        setStatus(`Đã tải lên ${uploaded.length} tệp.`);
+      } catch (error) {
+        if (uploaded.length && (!input.form || input.form !== productForm || selected === old)) await finished(uploaded);
+        setStatus(error.message, true);
+      } finally {
+        input.value = '';
+        input.disabled = false;
+        buttons.forEach((button) => { button.disabled = false; });
+      }
+    });
+  }
+
+  function mediaCard(file) {
+    const card = elt('article', 'panel media-item');
+    if (file.url.endsWith('.pdf')) card.append(elt('div', 'media-placeholder', 'PDF'));
+    else {
+      const image = elt('img');
+      image.src = file.url;
+      image.loading = 'lazy';
+      image.alt = file.title;
+      card.append(image);
+    }
+    card.append(elt('p', '', file.title));
+    const copy = elt('button', 'secondary', 'Sao chép URL');
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(file.url);
+        setStatus('Đã sao chép đường dẫn.');
+      } catch { setStatus(file.url); }
+    });
+    card.append(copy);
+    return card;
+  }
+
+  async function loadMedia(append = false) {
+    const query = append && mediaCursor ? '?' + new URLSearchParams({ cursor: mediaCursor }) : '';
+    const { files, cursor } = await request('/api/media/' + query);
+    mediaCursor = cursor;
+    $('more-media').hidden = !cursor;
+    if (!append) $('media-list').replaceChildren();
+    $('media-list').append(...files.map(mediaCard));
+    if (!$('media-list').firstChild) $('media-list').append(elt('p', 'muted', 'Chưa có tệp tải lên.'));
+  }
+
+  function quoteRow(quote) {
+    const card = elt('article', 'panel quote-row');
+    const title = elt('h3', '', quote.product);
+    const detail = elt('p', 'muted', [
+      quote.name, quote.country, `SL ${quote.quantity}`, quote.sku, new Date(quote.receivedAt).toLocaleString('vi-VN'),
+    ].filter(Boolean).join(' · '));
+    card.append(title, detail);
+    if (quote.notes) card.append(elt('p', '', quote.notes));
+    const controls = elt('div', 'button-row');
+    const link = elt('a', '', quote.email);
+    link.href = 'mailto:' + quote.email;
+    const select = elt('select');
+    select.setAttribute('aria-label', 'Trạng thái yêu cầu');
+    for (const status of requestStatuses) {
+      const option = elt('option', '', statuses[status]);
+      option.value = status;
+      select.append(option);
+    }
+    select.value = quote.status;
+    select.addEventListener('change', async () => {
+      select.disabled = true;
+      try {
+        const result = await operation('/api/quotes/', { action: 'status', key: quote.key, version: quote.version, status: select.value });
+        card.replaceWith(quoteRow(result.request));
+        setStatus('Đã cập nhật trạng thái.');
+      } catch (error) {
+        select.value = quote.status;
+        setStatus(error.message, true);
+      } finally { select.disabled = false; }
+    });
+    controls.append(link, select);
+    card.append(controls);
+    return card;
+  }
+
+  async function loadQuotes(append = false) {
+    const query = append && quoteCursor ? '?' + new URLSearchParams({ cursor: quoteCursor }) : '';
+    const result = await request('/api/quotes/' + query);
+    quoteCursor = result.cursor;
+    $('more-quotes').hidden = !quoteCursor;
+    if (!append) $('quote-list').replaceChildren();
+    $('quote-list').append(...result.requests.map(quoteRow));
+    if (!$('quote-list').firstChild) $('quote-list').append(elt('p', 'muted', 'Chưa nhận được yêu cầu báo giá.'));
+  }
+
+  async function view(name) {
+    for (const section of document.querySelectorAll('[data-view]')) section.hidden = section.dataset.view !== name;
+    for (const tab of document.querySelectorAll('[data-tab]')) {
+      if (tab.dataset.tab === name) tab.setAttribute('aria-current', 'page');
+      else tab.removeAttribute('aria-current');
+    }
+    setStatus('');
+    try {
+      if (name === 'media') await loadMedia();
+      if (name === 'quotes') await loadQuotes();
+    } catch (error) { setStatus(error.message, true); }
+  }
+
+  function onLoad(id, run) {
+    $(id).addEventListener('click', () => run().catch((error) => setStatus(error.message, true)));
+  }
+
+  for (const tab of document.querySelectorAll('[data-tab]')) tab.addEventListener('click', () => view(tab.dataset.tab));
+  for (const link of document.querySelectorAll('[data-open]')) {
+    link.addEventListener('click', () => {
+      if (link.dataset.open === 'products') {
+        $('product-filter-status').value = link.dataset.productFilter ?? '';
+        shown = 24;
+        productList();
+      }
+      view(link.dataset.open);
+    });
+  }
+  $('quick-product').addEventListener('click', () => { view('products'); selectProduct(null); });
+  $('add-product').addEventListener('click', () => selectProduct(null));
+  for (const key of ['product-filter', 'product-filter-status']) {
+    $(key).addEventListener('input', () => { shown = 24; productList(); });
+  }
+  $('more-products').addEventListener('click', () => { shown += 24; productList(); });
+  $('add-variant').addEventListener('click', () => $('variants').append(variantRow()));
+  for (const tab of document.querySelectorAll('[data-product-locale]')) tab.addEventListener('click', () => productLocale(tab.dataset.productLocale));
+  field(productForm, 'gallery').addEventListener('input', renderGallery);
+  field(brandForm, 'logo').addEventListener('input', brandPreview);
+  productForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    saveProduct(event.submitter?.value ?? 'product-save');
+  });
+  $('unpublish').addEventListener('click', () => saveProduct('product-unpublish'));
+  brandForm.addEventListener('submit', saveBrand);
+  for (const key of ['logo', 'favicon']) bindUpload(`upload-${key}`, ([uploaded]) => {
+    field(brandForm, key).value = uploaded.url;
+    brandPreview();
+  });
+  bindUpload('upload-gallery', (files) => {
+    const gallery = field(productForm, 'gallery');
+    gallery.value = [gallery.value.trim(), ...files.map(({ url }) => url)].filter(Boolean).join('\n');
+    renderGallery();
+  });
+  bindUpload('upload-spec', ([file]) => { field(productForm, 'spec').value = file.url; });
+  bindUpload('upload-library', () => loadMedia());
+  onLoad('more-media', () => loadMedia(true));
+  onLoad('more-quotes', () => loadQuotes(true));
+  onLoad('refresh-quotes', loadQuotes);
+
+  return {
+    async load() {
+      current = await request('/api/admin/?section=shop');
+      renderStats();
+      renderBrand();
+      productList();
+      await view('overview');
+    },
+  };
+}

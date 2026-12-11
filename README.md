@@ -14,8 +14,14 @@ Mở [http://127.0.0.1:4545](http://127.0.0.1:4545/). Tìm kiếm đọc chỉ m
 
 Vercel phục vụ `public/` với cấu hình trong `vercel.json`. Build kiểm tra các tệp chính và ghi SHA của commit vào `/_gufram/deployment.json`. Nội dung là bản chụp tĩnh của phần công khai. Để cập nhật nội dung, chỉnh các trang HTML, tài sản hoặc chỉ mục tìm kiếm tương ứng rồi push lên `main`.
 
-## Quản trị nội dung
+## Quản trị cửa hàng
 
-Mở `/admin/` để tìm trang theo tên, URL hoặc ngôn ngữ, chỉnh tiêu đề và đoạn mở đầu, xuất bản hoặc khôi phục bản gốc. Các lần xuất bản được lưu trong Vercel Blob và áp dụng trên website. Mỗi lần lưu kiểm tra phiên bản để tránh ghi đè nội dung vừa được sửa ở một phiên khác.
+Đăng nhập tại `/admin/` bằng tài khoản OTIB đã kích hoạt. Khi dùng tài khoản lần đầu, mở liên kết kích hoạt đã cấp, nhập mật khẩu khởi tạo và đặt mật khẩu mới có ít nhất 6 ký tự.
 
-Lần đầu, mở liên kết kích hoạt được cấp riêng rồi đăng nhập bằng tài khoản khởi tạo và đặt mật khẩu mới. Sau khi kích hoạt, dùng `/admin/` và mật khẩu mới cho các lần đăng nhập sau. Cấu hình xác thực nằm trong các biến nhạy cảm `OTIB_ADMIN_SEED_HASH`, `OTIB_ADMIN_ACTIVATION_HASH`, `OTIB_ADMIN_SESSION_SECRET` của Vercel. API sử dụng Vercel Blob riêng tư đã liên kết với project.
+- **Thương hiệu** chỉnh logo, favicon, tiêu đề, SEO, nhãn menu và thông tin liên hệ theo tiếng Ý hoặc tiếng Anh.
+- **Sản phẩm** quản lý 151 nhóm trang sản phẩm song ngữ đã nhập từ catalog gốc hoặc thêm sản phẩm mới. Nhập ảnh, tài liệu PDF, nhà thiết kế, kích thước, giá theo tiền tệ và biến thể SKU/tồn kho. Lưu nháp để giữ bản đang bán. Xuất bản tạo hoặc cập nhật đường dẫn tiếng Ý và tiếng Anh, kết quả tìm kiếm và danh mục. Gỡ bản xuất bản vẫn giữ bản nháp. Với sản phẩm gốc, gỡ bản chỉnh sửa sẽ hiển thị lại bản gốc.
+- **Trang & nội dung** chỉnh tiêu đề và đoạn mở đầu của các trang đã lưu.
+- **Thư viện** lưu ảnh PNG, JPG, WebP, AVIF và PDF, tối đa 3 MB mỗi tệp.
+- **Báo giá** nhận yêu cầu từ sản phẩm bật chế độ báo giá và theo dõi trạng thái. Dùng chế độ liên kết mua hàng để chuyển khách sang checkout chính thức của đối tác, theo mô hình trang Gufram.
+
+Admin, dữ liệu catalog và hộp thư báo giá dùng Vercel Functions và Vercel Blob riêng tư. Dữ liệu thương hiệu và bản sản phẩm đã xuất bản được phục vụ riêng cho website. Bản nháp và thông tin liên hệ của khách chỉ có trong API quản trị. Ghi dữ liệu dùng ETag để phát hiện thay đổi đồng thời.

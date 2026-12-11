@@ -31,5 +31,24 @@
         }
       ]
     }
+  ],
+  "functions": {
+    "api/product.js": {
+      "includeFiles": "public/{prodotti,en/products}/cactus/index.html"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/prodotti/:slug([a-z0-9-]+)",
+      "destination": "/api/product?locale=it&slug=:slug"
+    },
+    {
+      "source": "/en/products/:slug([a-z0-9-]+)",
+      "destination": "/api/product?locale=en&slug=:slug"
+    },
+    {
+      "source": "/catalog-sitemap.xml",
+      "destination": "/api/product?format=sitemap"
+    }
   ]
 }

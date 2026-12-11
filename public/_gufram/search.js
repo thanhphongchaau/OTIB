@@ -27,7 +27,8 @@
     });
 
     const locale = language.toLowerCase().startsWith('en') ? 'en' : 'it';
-    const entries = (await searchIndex)[locale];
+    const { augmentSearch } = await import('/_gufram/shop.js');
+    const entries = await augmentSearch((await searchIndex)[locale], locale);
     return entries
       .map((entry) => {
         const title = normalize(entry.title);

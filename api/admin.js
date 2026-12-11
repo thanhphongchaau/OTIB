@@ -1,7 +1,10 @@
 import { canEdit, json, pageKey, read, write, WriteConflict } from '../lib/copy-store.js';
 import { hasSession, newSession, passwordHash, passwordMatches, sessionCookie, validActivation, validPassword } from '../lib/admin-auth.js';
 
-const accountKey = 'admin/account.json';
+import { accountKey, sameOrigin } from '../lib/admin-request.js';
+import { CatalogError, shopAdmin, updateCatalog } from '../lib/catalog.js';
+
+const catalogActions = new Set(['settings', 'product-save', 'product-publish', 'product-unpublish']);
 const attempts = new Map();
 const loginWindow = 5 * 60 * 1000;
 
@@ -28,6 +31,7 @@ async function safeResponse(run) {
   try {
     return await run();
   } catch (error) {
+    if (error instanceof CatalogError) return json({ error: error.message }, 400);
     if (error instanceof WriteConflict) return json({ error: 'Dữ liệu vừa thay đổi. Tải lại rồi thử lại.' }, 409);
     console.error('OTIB administration request failed', error.name);
     return json({ error: 'Dịch vụ lưu trữ tạm thời không khả dụng.' }, 503);
@@ -40,9 +44,12 @@ export function GET(request) {
     if (!settings) return json({ error: 'Trang quản trị chưa được cấu hình.' }, 503);
     const { value: account } = await read(accountKey);
     const authenticated = hasSession(request, account, settings.session);
-    const path = new URL(request.url).searchParams.get('path');
-    if (!path) return json({ authenticated, needsSetup: !account });
+    const query = new URL(request.url).searchParams;
+    const path = query.get('path');
+    const shop = query.get('section') === 'shop';
+    if (!path && !shop) return json({ authenticated, needsSetup: !account });
     if (!authenticated) return json({ error: 'Vui lòng đăng nhập.' }, 401);
+    if (shop) return json(await shopAdmin());
     if (!canEdit(path)) return json({ error: 'Không tìm thấy trang.' }, 404);
     const info = await read(pageKey(path));
     return json({ copy: info.value ?? {}, version: info.version });
@@ -58,7 +65,7 @@ export function POST(request) {
   return safeResponse(async () => {
     const settings = config();
     if (!settings) return json({ error: 'Trang quản trị chưa được cấu hình.' }, 503);
-    if (request.headers.get('origin') !== new URL(request.url).origin ||
+    if (!sameOrigin(request) ||
         !request.headers.get('content-type')?.startsWith('application/json')) {
       return json({ error: 'Yêu cầu không hợp lệ.' }, 403);
     }
@@ -66,7 +73,7 @@ export function POST(request) {
     let body;
     try {
       const raw = await request.text();
-      if (raw.length > 12_000) return json({ error: 'Nội dung quá dài.' }, 413);
+      if (raw.length > 70_000) return json({ error: 'Nội dung quá dài.' }, 413);
       body = JSON.parse(raw);
       if (!body || typeof body !== 'object') throw new TypeError();
     } catch {
@@ -99,6 +106,7 @@ export function POST(request) {
       await write(accountKey, { passwordHash: account.passwordHash }, version);
       return json({ authenticated: false }, 200, { 'Set-Cookie': sessionCookie() });
     }
+    if (catalogActions.has(body.action)) return json(await updateCatalog(body));
     if (body.action !== 'publish') return json({ error: 'Thao tác không hợp lệ.' }, 400);
     if (!canEdit(body.path)) return json({ error: 'Không tìm thấy trang.' }, 404);
     if (body.version !== null && typeof body.version !== 'string') return json({ error: 'Phiên bản không hợp lệ.' }, 400);

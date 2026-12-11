@@ -1,3 +1,5 @@
+import { applyShop, shopSnapshot } from './shop.js';
+
 export const listingPages = [
   ['/storia/', 'Storia'], ['/autori/', 'Autori'], ['/mostre/', 'Mostre'],
   ['/archivio/', 'News'], ['/contatti/', 'Contatti'],
@@ -13,6 +15,7 @@ export function fields(container) {
 }
 
 export function pageCopy() {
+  shopSnapshot();
   const requested = new Map();
   function load(path) {
     if (!requested.has(path)) {
@@ -26,8 +29,8 @@ export function pageCopy() {
   return {
     load,
     async apply(container, path) {
-      if (path === '/' || path === '/en/') return;
-      const copy = await load(path);
+      await shopSnapshot();
+      const copy = path === '/' || path === '/en/' ? {} : await load(path);
       const elements = fields(container);
       for (const name of ['title', 'lead']) {
         if (copy[name] && elements[name]) elements[name].textContent = copy[name];
@@ -36,6 +39,7 @@ export function pageCopy() {
         const pageName = container.getAttribute('data-page-name');
         if (pageName && pageName !== 'false') container.setAttribute('data-page-name', copy.title);
       }
+      await applyShop(container, path);
     },
   };
 }

@@ -19,7 +19,7 @@
   <main>
     <div class="intro">
       <h1>Quản trị nội dung</h1>
-      <p>Chỉnh sửa bản tiếng Ý và tiếng Anh của website.</p>
+      <p>Quản lý catalog tiếng Ý và tiếng Anh của OTIB.</p>
     </div>
     <p id="status" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</p>
     <section id="account" class="panel login" aria-labelledby="login-label" hidden>
@@ -33,7 +33,123 @@
         <button id="login-button">Đăng nhập</button>
       </form>
     </section>
-    <section id="dashboard" class="dashboard" aria-label="Các trang có thể chỉnh sửa" hidden>
+    <section id="dashboard" class="workspace" aria-label="Không gian quản trị" hidden>
+      <nav class="workspace-nav" aria-label="Mục quản trị">
+        <button type="button" data-tab="overview" aria-current="page">Tổng quan</button>
+        <button type="button" data-tab="brand">Thương hiệu</button>
+        <button type="button" data-tab="products">Sản phẩm</button>
+        <button type="button" data-tab="pages">Trang &amp; nội dung</button>
+        <button type="button" data-tab="media">Thư viện</button>
+        <button type="button" data-tab="quotes">Báo giá</button>
+      </nav>
+      <div class="workspace-body">
+        <section data-view="overview" class="shop-view" hidden>
+          <h2>Tổng quan catalog</h2>
+          <div class="summary-grid">
+            <button type="button" class="summary" data-open="products"><strong id="catalog-count">—</strong><span>Sản phẩm trong catalog</span></button>
+            <button type="button" class="summary" data-open="products" data-product-filter="live"><strong id="live-count">—</strong><span>Bản chỉnh sửa đã xuất bản</span></button>
+            <button type="button" class="summary" data-open="products" data-product-filter="draft"><strong id="draft-count">—</strong><span>Sản phẩm có bản nháp</span></button>
+          </div>
+          <div class="overview-actions">
+            <button type="button" id="quick-product">Đăng sản phẩm mới</button>
+            <button type="button" class="secondary" data-open="brand">Cập nhật thương hiệu</button>
+            <button type="button" class="secondary" data-open="quotes">Xem yêu cầu báo giá</button>
+          </div>
+        </section>
+        <section data-view="brand" class="shop-view panel" hidden>
+          <h2>Thương hiệu &amp; cấu hình</h2>
+          <form id="brand-form">
+            <fieldset>
+              <legend>Nhận diện</legend>
+              <div class="form-grid">
+                <label>Logo<input name="logo" placeholder="Chọn ảnh hoặc dán URL trong thư viện"></label>
+                <label>Favicon<input name="favicon" placeholder="Chọn ảnh vuông hoặc dán URL"></label>
+              </div>
+              <div class="button-row">
+                <label class="upload-button">Tải logo<input type="file" id="upload-logo" accept="image/png,image/jpeg,image/webp,image/avif"></label>
+                <label class="upload-button">Tải favicon<input type="file" id="upload-favicon" accept="image/png,image/jpeg,image/webp,image/avif"></label>
+                <img class="logo-preview" id="brand-preview" alt="Logo xem trước" hidden>
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend>Liên hệ &amp; giá</legend>
+              <div class="form-grid">
+                <label>Email liên hệ<input name="email" type="email" maxlength="180"></label>
+                <label>Điện thoại<input name="phone" type="tel" maxlength="40"></label>
+                <label>Tiền tệ ưu tiên<select name="currency" data-currencies></select></label>
+              </div>
+            </fieldset>
+            <div id="brand-locales" class="form-grid"></div>
+            <div class="button-row"><button type="submit">Lưu và áp dụng</button></div>
+          </form>
+        </section>
+        <section data-view="products" class="shop-view" hidden>
+          <div class="view-heading">
+            <h2>Sản phẩm</h2>
+            <button type="button" id="add-product">Sản phẩm mới</button>
+          </div>
+          <div class="product-layout">
+            <aside class="panel product-list-panel">
+              <label>Tìm sản phẩm<input type="search" id="product-filter" placeholder="Tên, slug, tác giả hoặc SKU"></label>
+              <label>Trạng thái<select id="product-filter-status">
+                <option value="">Tất cả</option><option value="archive">Catalog gốc</option>
+                <option value="live">Đã xuất bản</option><option value="draft">Có bản nháp</option>
+              </select></label>
+              <p id="product-count" class="muted"></p>
+              <ul id="product-list" class="record-list"></ul>
+              <button type="button" id="more-products" class="secondary" hidden>Hiện thêm</button>
+            </aside>
+            <section class="panel" id="product-editor-section">
+              <div class="view-heading editor-heading">
+                <div><h3 id="product-heading">Chọn sản phẩm để chỉnh sửa</h3><p id="product-state" class="muted"></p></div>
+                <div class="button-row" id="product-buttons"></div>
+              </div>
+              <form id="product-form" hidden>
+                <fieldset>
+                  <legend>Hồ sơ sản phẩm</legend>
+                  <div class="form-grid">
+                    <label>Slug<input name="slug" maxlength="90" placeholder="vi-du-ghe-bocca"></label>
+                    <label>Bộ sưu tập / danh mục<input name="category" maxlength="90"></label>
+                    <label>Nhà thiết kế<input name="author" maxlength="160"></label>
+                    <label>Năm thiết kế<input name="year" maxlength="12" inputmode="numeric"></label>
+                    <label>Vật liệu<input name="materials" maxlength="300"></label>
+                    <label>Kích thước<input name="dimensions" maxlength="300" placeholder="Rộng × sâu × cao, cm"></label>
+                  </div>
+                </fieldset>
+                <fieldset>
+                  <legend>Ảnh &amp; tài liệu</legend>
+                  <div class="button-row">
+                    <label class="upload-button">Tải ảnh sản phẩm<input type="file" id="upload-gallery" accept="image/png,image/jpeg,image/webp,image/avif" multiple></label>
+                    <label class="upload-button">Tải tài liệu PDF<input type="file" id="upload-spec" accept="application/pdf"></label>
+                  </div>
+                  <label>Ảnh sản phẩm, một URL mỗi dòng<textarea name="gallery" rows="3" placeholder="Ảnh ở dòng đầu là ảnh đại diện"></textarea></label>
+                  <div id="gallery-preview" class="mini-media"></div>
+                  <label>URL tài liệu kỹ thuật<input name="spec"></label>
+                </fieldset>
+                <fieldset>
+                  <legend>Bán hàng</legend>
+                  <label>Nút trên trang sản phẩm<select name="offerMode">
+                    <option value="off">Chỉ giới thiệu sản phẩm</option><option value="link">Mở liên kết mua hàng</option>
+                    <option value="quote">Nhận yêu cầu báo giá</option>
+                  </select></label>
+                  <div id="variants"></div>
+                  <button type="button" id="add-variant" class="secondary">Thêm biến thể</button>
+                </fieldset>
+                <div class="locale-switch" aria-label="Ngôn ngữ sản phẩm">
+                  <button class="secondary" type="button" data-product-locale="it" aria-pressed="true">Tiếng Ý</button>
+                  <button class="secondary" type="button" data-product-locale="en" aria-pressed="false">Tiếng Anh</button>
+                </div>
+                <div id="product-locales"></div>
+                <div class="button-row product-actions">
+                  <button type="submit" class="secondary" value="product-save">Lưu nháp</button>
+                  <button type="submit" value="product-publish">Xuất bản</button>
+                  <button type="button" class="secondary" id="unpublish" hidden>Gỡ bản xuất bản</button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </section>
+    <section id="pages-panel" class="dashboard shop-view" data-view="pages" aria-label="Các trang có thể chỉnh sửa" hidden>
       <aside class="panel pages">
         <h2>Trang</h2>
         <label>Tìm trang<input id="filter" type="search" placeholder="Tên hoặc đường dẫn"></label>
@@ -56,6 +172,25 @@
           </div>
         </form>
       </section>
+    </section>
+        <section data-view="media" class="shop-view" hidden>
+          <div class="view-heading">
+            <h2>Thư viện ảnh &amp; tài liệu</h2>
+            <label class="upload-button">Tải tệp<input type="file" id="upload-library" accept="image/png,image/jpeg,image/webp,image/avif,application/pdf" multiple></label>
+          </div>
+          <p class="muted">PNG, JPG, WebP, AVIF và PDF, tối đa 3 MB mỗi tệp.</p>
+          <div id="media-list" class="media-grid"></div>
+          <button type="button" id="more-media" class="secondary" hidden>Tải thêm</button>
+        </section>
+        <section data-view="quotes" class="shop-view" hidden>
+          <div class="view-heading">
+            <h2>Yêu cầu báo giá</h2>
+            <button type="button" id="refresh-quotes" class="secondary">Làm mới</button>
+          </div>
+          <div id="quote-list" class="quote-list"></div>
+          <button type="button" id="more-quotes" class="secondary" hidden>Tải thêm</button>
+        </section>
+      </div>
     </section>
   </main>
 </body>
