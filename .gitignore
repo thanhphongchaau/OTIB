@@ -1,0 +1,4 @@
+.vercel/
+.DS_Store
+public/_gufram/deployment.json
+*.partial
