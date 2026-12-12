@@ -52,8 +52,13 @@ function photo(src, title = '') {
 function applyBrand(settings, path) {
   const locale = localeFor(path);
   const site = translation(settings, locale);
-  if (site.title && document.title === 'Gufram') document.title = site.title;
-  if (site.description && (path === '/' || path === '/en/')) {
+  const home = path === '/' || path === '/en/';
+  if (site.title) {
+    if (home) document.title = site.title;
+    const siteName = document.querySelector('meta[property="og:site_name"]');
+    if (siteName) siteName.content = site.title;
+  }
+  if (site.description && home) {
     let meta = document.querySelector('meta[name="description"]');
     if (!meta) {
       meta = node('meta');
@@ -67,7 +72,8 @@ function applyBrand(settings, path) {
     for (const target of document.querySelectorAll('.g-header__logo > span:first-child, .g-preloader__logo')) {
       if (target.querySelector('.otib-site-logo')) continue;
       target.classList.add('otib-brand-slot');
-      const image = photo(settings.logo, site.title || 'Logo');
+      target.querySelector('svg')?.setAttribute('aria-hidden', 'true');
+      const image = photo(settings.logo, site.title || 'OTIB');
       image.className = 'otib-site-logo';
       image.loading = 'eager';
       target.append(image);
@@ -78,6 +84,7 @@ function applyBrand(settings, path) {
     for (const icon of icons) {
       icon.href = settings.favicon;
       icon.removeAttribute('type');
+      icon.removeAttribute('sizes');
     }
   }
   const links = document.querySelectorAll('.g-header__menu-main a span[data-text]');
@@ -119,7 +126,7 @@ function applyBrand(settings, path) {
   if (site.footer || site.address || settings.email || settings.phone) {
     const contact = document.querySelector('.g-header__copy');
     if (contact) {
-      contact.replaceChildren(node('span', '', site.footer || site.address || site.title || 'Gufram'));
+      contact.replaceChildren(node('span', '', site.footer || site.address || site.title || 'OTIB'));
       for (const [scheme, value] of [['mailto:', settings.email], ['tel:', settings.phone]]) {
         if (!value) continue;
         const link = node('a', '', value);

@@ -32,7 +32,7 @@ function openLink(title, path) {
   return link;
 }
 
-export function pagesEditor(setStatus, openProduct) {
+export function pagesEditor(setStatus, openProduct, openBrandContent) {
   let registry;
   let products = [];
   let active;
@@ -175,6 +175,7 @@ export function pagesEditor(setStatus, openProduct) {
       setMode('text');
       renderTree();
       renderStatus();
+      $('doc-title').focus();
       setStatus('');
     } catch (error) {
       if (transition === requestId) setStatus(error.message, true);
@@ -390,7 +391,7 @@ export function pagesEditor(setStatus, openProduct) {
   $('doc-draft').addEventListener('click', () => save('save'));
   $('doc-publish').addEventListener('click', () => save('publish'));
   $('doc-reset').addEventListener('click', () => save('restore'));
-  $('shared-content-settings').addEventListener('click', () => document.querySelector('[data-tab="brand"]').click());
+  $('shared-content-settings').addEventListener('click', () => openBrandContent(currentLocale()));
   for (const tab of document.querySelectorAll('[data-doc-mode]')) tab.addEventListener('click', () => setMode(tab.dataset.docMode));
 
   return {

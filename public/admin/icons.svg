@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="overview" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.25"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.25"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.25"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.25"/></symbol>
+  <symbol id="products" viewBox="0 0 24 24"><path d="m12 3 8.5 4.5v9L12 21l-8.5-4.5v-9L12 3Zm0 9L3.5 7.5M12 12v9m0-9 8.5-4.5M7.75 5.25l8.5 4.5"/></symbol>
+  <symbol id="quotes" viewBox="0 0 24 24"><path d="M4 8.5A4.5 4.5 0 0 1 8.5 4h7A4.5 4.5 0 0 1 20 8.5v4a4.5 4.5 0 0 1-4.5 4.5H10l-5 3v-4.7a4.5 4.5 0 0 1-1-2.8v-4Z"/><path d="M8.5 9.5h7m-7 3h5"/></symbol>
+  <symbol id="pages" viewBox="0 0 24 24"><path d="M7 3.5h7l4.5 4.6v10.4a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2Z"/><path d="M14 3.5v4.6h4.5M9 12h6m-6 4h6"/></symbol>
+  <symbol id="media" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.5"/><path d="m4 16 4.5-3 3 2 4-4 5 5"/></symbol>
+  <symbol id="brand" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.5" fill="currentColor" stroke="none"/><circle cx="15" cy="17" r="2.5" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4.5 4.5"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M4.5 6.5h15m-15 5.5h15m-15 5.5h15"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M13 5h6v6m0-6-8 8m6-1v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h5"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>

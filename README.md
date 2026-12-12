@@ -1,4 +1,4 @@
-# Gufram — bản sao giao diện công khai
+# OTIB
 
 Bản tiếng Việt và tiếng Anh tái tạo từ bản chụp từ [gufram.it](https://gufram.it/) ngày 11/12/2026. Thư mục `public/` giữ cấu trúc URL, HTML, CSS responsive, font, ảnh, tài liệu sản phẩm và hiệu ứng chuyển trang của giao diện gốc.
 
@@ -18,7 +18,9 @@ Vercel phục vụ `public/` với cấu hình trong `vercel.json`. Build kiểm
 
 Đăng nhập tại `/admin/` bằng tài khoản OTIB đã kích hoạt. Khi dùng tài khoản lần đầu, mở liên kết kích hoạt đã cấp, nhập mật khẩu khởi tạo và đặt mật khẩu mới có ít nhất 6 ký tự.
 
-- **Thương hiệu** chỉnh logo, favicon, tiêu đề, SEO, nhãn menu và thông tin liên hệ theo tiếng Việt hoặc tiếng Anh.
+Thanh điều hướng nhóm các tác vụ theo **Cửa hàng**, **Nội dung** và **Cài đặt**. Dùng **Tìm trong quản trị** hoặc `Ctrl K` (`⌘ K` trên macOS) để mở nhanh một mục. Các quy ước giao diện và luồng dữ liệu được lưu trong [skill OTIB Admin](.agents/skills/otib-admin/SKILL.md).
+
+- **Thương hiệu** chỉnh logo, favicon, tiêu đề, SEO, nhãn menu và thông tin liên hệ theo tiếng Việt hoặc tiếng Anh. Xem trước ảnh ngay trong biểu mẫu. Để trống đường dẫn ảnh để dùng bộ nhận diện trong `public/_brand/`.
 - **Sản phẩm** quản lý 151 nhóm trang sản phẩm song ngữ đã nhập từ catalog gốc hoặc thêm sản phẩm mới. Nhập ảnh, tài liệu PDF, nhà thiết kế, kích thước, giá theo tiền tệ và biến thể SKU/tồn kho. Lưu nháp để giữ bản đang bán. Xuất bản tạo hoặc cập nhật đường dẫn tiếng Việt và tiếng Anh, kết quả tìm kiếm và danh mục. Gỡ bản xuất bản vẫn giữ bản nháp. Với sản phẩm gốc, gỡ bản chỉnh sửa sẽ hiển thị lại bản gốc.
 - **Trang & nội dung** chứa 296 trang mỗi ngôn ngữ, chia theo sáu mục menu. Mỗi trang có thể sửa văn bản, ảnh, chú thích, URL, tài liệu và metadata, ẩn các khối có sẵn hoặc thêm và sắp xếp khối bổ sung. Trình biên tập hỗ trợ bản nháp, xuất bản và khôi phục bản gốc. Các sản phẩm tạo mới xuất hiện trong cùng cây và mở trình chỉnh sửa sản phẩm.
 - **Thư viện** lưu ảnh PNG, JPG, WebP, AVIF và PDF, tối đa 3 MB mỗi tệp.

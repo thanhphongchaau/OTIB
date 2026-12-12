@@ -4,27 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>Quản trị nội dung | OTIB</title>
+  <title>Quản trị cửa hàng | OTIB</title>
+  <link rel="icon" href="/_brand/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/admin/admin.css">
   <link rel="stylesheet" href="/_gufram/vi.css">
   <script type="module" src="/admin/admin.js"></script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="/">OTIB</a>
-    <nav aria-label="Liên kết quản trị">
-      <a href="/" target="_blank" rel="noopener">Xem website ↗</a>
-      <button id="logout" type="button" class="secondary" hidden>Đăng xuất</button>
-    </nav>
-  </header>
-  <main>
-    <div class="intro">
-      <h1>Quản trị nội dung</h1>
-      <p>Quản lý catalog tiếng Việt và tiếng Anh của OTIB.</p>
-    </div>
-    <p id="status" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</p>
+  <p id="status" role="status" aria-live="polite">Đang kiểm tra phiên đăng nhập…</p>
+  <main id="entry" class="entry">
+    <a class="entry-brand" href="/" aria-label="Trang chủ OTIB"><img src="/_brand/otib.svg" width="112" height="32" alt=""></a>
     <section id="account" class="panel login" aria-labelledby="login-label" hidden>
-      <h2 id="login-label">Đăng nhập</h2>
+      <h1 id="login-label">Đăng nhập</h1>
       <p id="setup-note" hidden>Dùng mật khẩu khởi tạo và đặt mật khẩu mới để kích hoạt tài khoản.</p>
       <form id="login">
         <label>Tên đăng nhập<input id="username" name="username" autocomplete="username" required></label>
@@ -34,60 +25,96 @@
         <button id="login-button">Đăng nhập</button>
       </form>
     </section>
-    <section id="dashboard" class="workspace" aria-label="Không gian quản trị" hidden>
-      <nav class="workspace-nav" aria-label="Mục quản trị">
-        <button type="button" data-tab="overview" aria-current="page">Tổng quan</button>
-        <button type="button" data-tab="brand">Thương hiệu</button>
-        <button type="button" data-tab="products">Sản phẩm</button>
-        <button type="button" data-tab="pages">Trang &amp; nội dung</button>
-        <button type="button" data-tab="media">Thư viện</button>
-        <button type="button" data-tab="quotes">Báo giá</button>
-      </nav>
-      <div class="workspace-body">
+  </main>
+  <div id="dashboard" class="workspace" hidden>
+    <header class="topbar">
+      <button id="menu-toggle" class="secondary menu-toggle" aria-controls="workspace-nav" aria-expanded="false" type="button"><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#menu"></use></svg><span>Menu</span></button>
+      <div class="breadcrumb" aria-label="Mục hiện tại"><span>Quản trị</span><span aria-hidden="true">/</span><strong id="current-view">Tổng quan</strong></div>
+      <button id="find-admin" class="secondary find-trigger" type="button"><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#search"></use></svg><span>Tìm trong quản trị</span><kbd id="search-shortcut" aria-hidden="true">Ctrl K</kbd></button>
+      <a href="/" class="store-link" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#external"></use></svg><span>Xem website</span></a>
+    </header>
+    <nav class="workspace-nav" id="workspace-nav" aria-label="Mục quản trị">
+      <a class="workspace-brand" href="#tong-quan" aria-label="Tổng quan OTIB"><img src="/_brand/apple-touch-icon.png" width="36" height="36" alt=""><img src="/_brand/otib.svg" width="67" height="19" alt=""></a>
+      <div class="nav-groups">
+        <a data-tab="overview" href="#tong-quan"><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#overview"></use></svg><span>Tổng quan</span></a>
+        <div role="group" aria-labelledby="retail-nav">
+          <p id="retail-nav" class="nav-label">Cửa hàng</p>
+          <a data-tab="products" href="#san-pham"><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#products"></use></svg><span>Sản phẩm</span></a>
+          <a data-tab="quotes" href="#bao-gia"><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#quotes"></use></svg><span>Báo giá</span></a>
+        </div>
+        <div role="group" aria-labelledby="content-nav">
+          <p id="content-nav" class="nav-label">Nội dung</p>
+          <a data-tab="pages" href="#noi-dung"><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#pages"></use></svg><span>Trang &amp; nội dung</span></a>
+          <a data-tab="media" href="#thu-vien"><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#media"></use></svg><span>Thư viện</span></a>
+        </div>
+        <div role="group" aria-labelledby="settings-nav">
+          <p id="settings-nav" class="nav-label">Cài đặt</p>
+          <a data-tab="brand" href="#thuong-hieu"><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#brand"></use></svg><span>Thương hiệu</span></a>
+        </div>
+      </div>
+      <div class="workspace-account"><span>Quản trị viên</span><button id="logout" class="secondary" type="button">Đăng xuất</button></div>
+    </nav>
+    <main class="workspace-body" id="workspace-content">
         <section data-view="overview" class="shop-view" hidden>
-          <h2>Tổng quan catalog</h2>
-          <div class="summary-grid">
-            <button type="button" class="summary" data-open="products"><strong id="catalog-count">—</strong><span>Sản phẩm trong catalog</span></button>
-            <button type="button" class="summary" data-open="products" data-product-filter="live"><strong id="live-count">—</strong><span>Bản chỉnh sửa đã xuất bản</span></button>
-            <button type="button" class="summary" data-open="products" data-product-filter="draft"><strong id="draft-count">—</strong><span>Sản phẩm có bản nháp</span></button>
+          <div class="view-heading">
+            <h1>Tổng quan</h1>
+            <button type="button" id="quick-product"><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#plus"></use></svg><span>Sản phẩm mới</span></button>
           </div>
-          <div class="overview-actions">
-            <button type="button" id="quick-product">Đăng sản phẩm mới</button>
-            <button type="button" class="secondary" data-open="brand">Cập nhật thương hiệu</button>
-            <button type="button" class="secondary" data-open="quotes">Xem yêu cầu báo giá</button>
+          <div class="summary-grid" aria-label="Thống kê catalog">
+            <button type="button" class="summary" data-open="products"><span>Sản phẩm trong catalog</span><strong id="catalog-count">—</strong><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#arrow"></use></svg></button>
+            <button type="button" class="summary" data-open="products" data-product-filter="live"><span>Bản chỉnh sửa đã xuất bản</span><strong id="live-count">—</strong><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#arrow"></use></svg></button>
+            <button type="button" class="summary" data-open="products" data-product-filter="draft"><span>Sản phẩm có bản nháp</span><strong id="draft-count">—</strong><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#arrow"></use></svg></button>
           </div>
+          <section class="panel overview-work" aria-labelledby="work-heading">
+            <h2 id="work-heading">Quản lý cửa hàng</h2>
+            <button type="button" class="work-link" data-open="quotes"><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#quotes"></use></svg><span><strong>Xử lý báo giá</strong><small>Xem yêu cầu và cập nhật trạng thái</small></span><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#arrow"></use></svg></button>
+            <button type="button" class="work-link" data-open="pages"><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#pages"></use></svg><span><strong>Chỉnh sửa trang</strong><small>Trang chính, trang con và bản dịch</small></span><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#arrow"></use></svg></button>
+            <button type="button" class="work-link" data-open="media"><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#media"></use></svg><span><strong>Mở thư viện</strong><small>Tải lên ảnh sản phẩm hoặc tài liệu</small></span><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#arrow"></use></svg></button>
+            <button type="button" class="work-link" data-open="brand"><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#brand"></use></svg><span><strong>Cập nhật thương hiệu</strong><small>Logo, favicon, tiêu đề và thông tin liên hệ</small></span><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#arrow"></use></svg></button>
+          </section>
         </section>
-        <section data-view="brand" class="shop-view panel" hidden>
-          <h2>Thương hiệu &amp; cấu hình</h2>
+        <section data-view="brand" class="shop-view" hidden>
+          <div class="view-heading"><h1>Thương hiệu</h1></div>
           <form id="brand-form">
-            <fieldset>
-              <legend>Nhận diện</legend>
+            <section class="panel settings-panel" aria-labelledby="identity-heading">
+              <h2 id="identity-heading">Nhận diện cửa hàng</h2>
               <div class="form-grid">
-                <label>Logo<input name="logo" placeholder="Chọn ảnh hoặc dán URL trong thư viện"></label>
-                <label>Favicon<input name="favicon" placeholder="Chọn ảnh vuông hoặc dán URL"></label>
+                <div class="brand-asset">
+                  <div class="brand-sample"><img id="brand-preview" class="logo-preview" src="/_brand/otib.svg" alt="Logo xem trước"></div>
+                  <label>Logo<input name="logo" placeholder="Logo OTIB mặc định"></label>
+                  <label class="upload-button">Tải logo<input type="file" id="upload-logo" accept="image/png,image/jpeg,image/webp,image/avif"></label>
+                </div>
+                <div class="brand-asset">
+                  <div class="brand-sample"><img id="favicon-preview" class="favicon-preview" src="/_brand/icon.svg" alt="Favicon xem trước"></div>
+                  <label>Favicon<input name="favicon" placeholder="Biểu tượng OTIB mặc định"></label>
+                  <label class="upload-button">Tải favicon<input type="file" id="upload-favicon" accept="image/png,image/jpeg,image/webp,image/avif"></label>
+                </div>
               </div>
-              <div class="button-row">
-                <label class="upload-button">Tải logo<input type="file" id="upload-logo" accept="image/png,image/jpeg,image/webp,image/avif"></label>
-                <label class="upload-button">Tải favicon<input type="file" id="upload-favicon" accept="image/png,image/jpeg,image/webp,image/avif"></label>
-                <img class="logo-preview" id="brand-preview" alt="Logo xem trước" hidden>
-              </div>
-            </fieldset>
-            <fieldset>
-              <legend>Liên hệ &amp; giá</legend>
+              <p class="muted">Tải ảnh hoặc dán đường dẫn đã sao chép từ Thư viện. Để trống để dùng nhận diện OTIB mặc định.</p>
+            </section>
+            <section class="panel settings-panel" aria-labelledby="business-heading">
+              <h2 id="business-heading">Liên hệ &amp; thị trường</h2>
               <div class="form-grid">
                 <label>Email liên hệ<input name="email" type="email" maxlength="180"></label>
                 <label>Điện thoại<input name="phone" type="tel" maxlength="40"></label>
                 <label>Tiền tệ ưu tiên<select name="currency" data-currencies></select></label>
               </div>
-            </fieldset>
-            <div id="brand-locales" class="form-grid"></div>
-            <div class="button-row"><button type="submit">Lưu và áp dụng</button></div>
+            </section>
+            <section class="panel settings-panel" aria-labelledby="brand-content">
+              <h2 id="brand-content" tabindex="-1">Nội dung dùng chung</h2>
+              <div class="locale-switch" aria-label="Ngôn ngữ cấu hình">
+                <button class="secondary" type="button" data-brand-locale="vi" aria-pressed="true">Tiếng Việt</button>
+                <button class="secondary" type="button" data-brand-locale="en" aria-pressed="false">Tiếng Anh</button>
+              </div>
+              <div id="brand-locales"></div>
+            </section>
+            <div class="button-row form-actions"><button type="submit">Lưu và áp dụng</button></div>
           </form>
         </section>
         <section data-view="products" class="shop-view" hidden>
           <div class="view-heading">
-            <h2>Sản phẩm</h2>
-            <button type="button" id="add-product">Sản phẩm mới</button>
+            <h1>Sản phẩm</h1>
+            <button type="button" id="add-product"><svg class="icon" aria-hidden="true"><use href="/admin/icons.svg#plus"></use></svg><span>Sản phẩm mới</span></button>
           </div>
           <div class="product-layout">
             <aside class="panel product-list-panel">
@@ -102,7 +129,7 @@
             </aside>
             <section class="panel" id="product-editor-section">
               <div class="view-heading editor-heading">
-                <div><h3 id="product-heading">Chọn sản phẩm để chỉnh sửa</h3><p id="product-state" class="muted"></p></div>
+                <div><h2 id="product-heading" tabindex="-1">Chọn sản phẩm để chỉnh sửa</h2><p id="product-state" class="muted"></p></div>
                 <div class="button-row" id="product-buttons"></div>
               </div>
               <form id="product-form" hidden>
@@ -141,7 +168,7 @@
                   <button class="secondary" type="button" data-product-locale="en" aria-pressed="false">Tiếng Anh</button>
                 </div>
                 <div id="product-locales"></div>
-                <div class="button-row product-actions">
+                <div class="button-row form-actions">
                   <button type="submit" class="secondary" value="product-save">Lưu nháp</button>
                   <button type="submit" value="product-publish">Xuất bản</button>
                   <button type="button" class="secondary" id="unpublish" hidden>Gỡ bản xuất bản</button>
@@ -152,7 +179,7 @@
         </section>
         <section id="pages-panel" class="shop-view" data-view="pages" hidden>
           <div class="view-heading">
-            <div><h2>Trang &amp; nội dung</h2><p class="muted">Duyệt các mục trên menu, chọn trang chính hoặc trang con để chỉnh sửa.</p></div>
+            <div><h1>Trang &amp; nội dung</h1><p class="muted">Duyệt các mục trên menu, chọn trang chính hoặc trang con để chỉnh sửa.</p></div>
             <button type="button" class="secondary" id="shared-content-settings">Menu, bản tin &amp; chính sách</button>
           </div>
           <div class="editorial-layout">
@@ -166,7 +193,7 @@
               <header class="editorial-header">
                 <div>
                   <p class="muted" id="editor-crumb"></p>
-                  <h3 id="doc-title">Chọn một trang để chỉnh sửa</h3>
+                  <h2 id="doc-title" tabindex="-1">Chọn một trang để chỉnh sửa</h2>
                   <p class="muted" id="doc-status"></p>
                 </div>
                 <div class="button-row" id="doc-links"></div>
@@ -197,7 +224,7 @@
         </section>
         <section data-view="media" class="shop-view" hidden>
           <div class="view-heading">
-            <h2>Thư viện ảnh &amp; tài liệu</h2>
+            <h1>Thư viện ảnh &amp; tài liệu</h1>
             <label class="upload-button">Tải tệp<input type="file" id="upload-library" accept="image/png,image/jpeg,image/webp,image/avif,application/pdf" multiple></label>
           </div>
           <p class="muted">PNG, JPG, WebP, AVIF và PDF, tối đa 3 MB mỗi tệp.</p>
@@ -206,14 +233,18 @@
         </section>
         <section data-view="quotes" class="shop-view" hidden>
           <div class="view-heading">
-            <h2>Yêu cầu báo giá</h2>
+            <h1>Yêu cầu báo giá</h1>
             <button type="button" id="refresh-quotes" class="secondary">Làm mới</button>
           </div>
           <div id="quote-list" class="quote-list"></div>
           <button type="button" id="more-quotes" class="secondary" hidden>Tải thêm</button>
         </section>
-      </div>
-    </section>
-  </main>
+    </main>
+    <dialog id="admin-search" aria-labelledby="search-label">
+      <div class="dialog-heading"><h2 id="search-label">Đi đến mục quản trị</h2><form method="dialog"><button class="secondary" type="submit">Đóng</button></form></div>
+      <label>Từ khóa<input id="search-admin-input" type="search" placeholder="Ví dụ: logo, báo giá, tin tức" autocomplete="off"></label>
+      <div id="search-admin-results"></div>
+    </dialog>
+  </div>
 </body>
 </html>
