@@ -12,6 +12,14 @@ const shop = workspace(setStatus, (products) => pageEditor.setProducts(products)
 const pageEditor = pagesEditor(setStatus,
   (id, locale) => shop.openProduct(id, locale),
   (locale) => shop.openBrandContent(locale));
+const hasUnsavedChanges = () => shop.hasUnsavedChanges() || pageEditor.hasUnsavedChanges();
+
+$('skip-to-content').addEventListener('click', () => $('workspace-content').focus());
+window.addEventListener('beforeunload', (event) => {
+  if (!hasUnsavedChanges()) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
 
 function setStatus(message, error = false) {
   clearTimeout(statusTimer);
@@ -58,6 +66,7 @@ login.addEventListener('submit', async (event) => {
   }
 });
 $('logout').addEventListener('click', async () => {
+  if (hasUnsavedChanges() && !confirm('Đăng xuất và bỏ các thay đổi chưa lưu?')) return;
   try {
     await operation('/api/admin/', { action: 'logout' });
     pageEditor.reset();

@@ -2,10 +2,10 @@ import { describeFields } from '/_gufram/page-fields.js';
 import { fields as legacyFields } from '/_gufram/content.js';
 import { translation } from '/_gufram/catalog-model.js';
 import { operation, request, upload } from './workspace.js';
+import { normalize } from './navigation.js';
 
 const $ = (id) => document.getElementById(id);
 const modeByType = { t: 'text', img: 'media', alt: 'media', link: 'link', hide: 'layout' };
-const normalize = (value) => value.toLocaleLowerCase().normalize('NFD').replace(/\p{Mark}/gu, '').replaceAll('đ', 'd');
 const empty = () => ({ edits: {}, blocks: [], seo: {} });
 const node = (tag, text, className) => {
   const element = document.createElement(tag);
@@ -40,79 +40,88 @@ export function pagesEditor(setStatus, openProduct, openBrandContent) {
   let limit = 32;
   let transition;
   const cached = new Map();
-  const expanded = new Set();
-  const visibleChildren = new Map();
+  let section = '';
+  let listPage = 1;
+  const pageSize = 20;
   const filter = $('editor-filter');
   const tree = $('editor-tree');
+  const directory = $('page-directory');
+  const editor = $('page-editor-section');
   const buttons = ['doc-draft', 'doc-publish', 'doc-reset'].map($);
 
   function currentLocale() { return $('editor-locale').value; }
 
-  function pageButton(page) {
-    const title = page.title || page.path;
-    const element = button(title, () => page.productId ? openProduct(page.productId, page.locale) : select(page));
-    element.title = page.path;
-    if (active?.page.path === page.path) element.setAttribute('aria-current', 'page');
-    return element;
+  function pageRow(page, locale) {
+    const row = node('tr');
+    const cell = node('td');
+    const action = button('', () => page.productId ? openProduct(page.productId, page.locale) : select(page), 'resource-link');
+    const copy = node('span', '', 'resource-item-copy');
+    copy.append(node('strong', page.title || page.path), node('small', page.path, 'muted'));
+    if (cached.get(page.path)?.dirty) copy.append(node('small', 'Có thay đổi chưa lưu', 'unsaved'));
+    action.append(copy);
+    action.title = page.path;
+    cell.append(action);
+    const type = node('td');
+    type.append(node('span', page.parent ? 'Trang con' : 'Trang chính', 'state-badge'));
+    row.append(cell, node('td', registry.sections[page.section].label[locale], 'wide-column'), type);
+    return row;
   }
 
-  function renderTree() {
+  function renderDirectory() {
     if (!registry) return;
     const locale = currentLocale();
     const pages = [...registry.pages, ...products].filter((page) => page.locale === locale);
-    const term = normalize(filter.value.trim());
-    if (term) {
-      const found = pages.filter((page) => normalize(page.title + ' ' + page.path + ' ' + registry.sections[page.section].label[locale]).includes(term));
-      const list = node('ul', '', 'editorial-results');
-      for (const page of found.slice(0, 80)) {
-        const line = node('li');
-        line.append(pageButton(page));
-        list.append(line);
-      }
-      $('editor-count').textContent = found.length > 80 ? `80 / ${found.length} kết quả, nhập thêm để thu hẹp` : `${found.length} kết quả`;
-      tree.replaceChildren(list);
-      return;
+    const term = normalize(filter.value);
+    const kind = $('editor-kind').value;
+    const matches = pages.filter((page) => {
+      if (section && page.section !== section) return false;
+      if (kind && kind !== (page.parent ? 'child' : 'main')) return false;
+      const group = registry.sections[page.section].label[locale];
+      return normalize(`${page.title ?? ''} ${page.path} ${group}`).includes(term);
+    }).sort((a, b) => Number(Boolean(a.parent)) - Number(Boolean(b.parent)));
+    const groups = [['', 'Tất cả trang'], ...Object.entries(registry.sections).map(([key, value]) => [key, value.label[locale]])];
+    if (!tree.childElementCount) {
+      tree.replaceChildren(...groups.map(([key]) => {
+        const control = button('', () => {
+          section = key;
+          listPage = 1;
+          renderDirectory();
+        }, 'group-link');
+        control.dataset.section = key;
+        control.append(node('span'), node('span', '', 'group-count'));
+        return control;
+      }));
     }
-    $('editor-count').textContent = `${pages.length} trang · 6 mục menu`;
-    const nav = node('nav');
-    nav.setAttribute('aria-label', 'Danh sách theo mục menu');
-    for (const [id, section] of Object.entries(registry.sections)) {
-      const root = pages.find((page) => page.path === section[locale]);
-      const children = pages.filter((page) => page.parent === root?.path);
-      const branch = node('details', '', 'editorial-branch');
-      branch.open = expanded.has(id) || active?.page.section === id;
-      branch.addEventListener('toggle', () => {
-        if (branch.open) expanded.add(id);
-        else expanded.delete(id);
-      });
-      const summary = node('summary', section.label[locale] + ' ');
-      summary.append(node('small', `· ${children.length} trang con`));
-      branch.append(summary);
-      const list = node('ul');
-      if (root) {
-        const first = node('li');
-        const main = pageButton({ ...root, title: 'Trang chính · ' + root.title });
-        first.append(main);
-        list.append(first);
-      }
-      const amount = visibleChildren.get(id) ?? 18;
-      for (const child of children.slice(0, amount)) {
-        const line = node('li');
-        line.append(pageButton(child));
-        list.append(line);
-      }
-      if (children.length > amount) {
-        const more = node('li');
-        more.append(button(`Hiện thêm ${children.length - amount} trang`, () => {
-          visibleChildren.set(id, amount + 30);
-          renderTree();
-        }));
-        list.append(more);
-      }
-      branch.append(list);
-      nav.append(branch);
+    for (const [index, [key, label]] of groups.entries()) {
+      const control = tree.children[index];
+      control.firstChild.textContent = label;
+      control.lastChild.textContent = key ? pages.filter((page) => page.section === key).length : pages.length;
+      control.setAttribute('aria-pressed', String(section === key));
     }
-    tree.replaceChildren(nav);
+    $('page-list-heading').textContent = section ? registry.sections[section].label[locale] : 'Trang';
+    const total = Math.max(1, Math.ceil(matches.length / pageSize));
+    listPage = Math.max(1, Math.min(listPage, total));
+    const start = (listPage - 1) * pageSize;
+    $('editor-count').textContent = matches.length ? `${start + 1}–${Math.min(start + pageSize, matches.length)} / ${matches.length} trang` : '0 trang';
+    $('editor-count-position').textContent = `${listPage} / ${total}`;
+    $('editor-count-prev').disabled = listPage === 1;
+    $('editor-count-next').disabled = listPage === total;
+    $('page-empty').hidden = Boolean(matches.length);
+    $('page-list').replaceChildren(...matches.slice(start, start + pageSize).map((page) => pageRow(page, locale)));
+  }
+
+  function showDirectory(focus = false) {
+    transition = null;
+    const lastPath = active?.page.path;
+    active = null;
+    editor.hidden = true;
+    directory.hidden = false;
+    renderDirectory();
+    if (focus) {
+      window.scrollTo(0, 0);
+      const lastButton = [...$('page-list').querySelectorAll('button')].find((control) => control.title === lastPath);
+      (lastButton ?? filter).focus();
+    }
   }
 
   function metaValue(doc, selector) {
@@ -145,18 +154,25 @@ export function pagesEditor(setStatus, openProduct, openBrandContent) {
           }
         }
         entry = {
-          page, fields, draft, live: saved.live, version: saved.version, dirty: false,
+          page, fields, draft, live: saved.live, version: saved.version, previous: saved.previous,
+          hasSavedDraft: Boolean(saved.version && JSON.stringify(saved.draft) !== JSON.stringify(saved.live)),
+          dirty: false, saving: false, uploads: 0,
           seo: { title: [...parsed.querySelectorAll('title')].at(-1)?.textContent ?? '', description: metaValue(parsed, 'meta[name="description"]'), image: metaValue(parsed, 'meta[property="og:image"]') },
         };
+        if (requestId !== transition) return;
         cached.set(page.path, entry);
       }
       if (requestId !== transition) return;
       active = entry;
-      expanded.add(page.section);
-      $('doc-controls').hidden = false;
+      directory.hidden = true;
+      editor.hidden = false;
       $('doc-title').textContent = page.title;
-      $('editor-crumb').textContent = registry.sections[page.section].label[page.locale] + '  /  ' + page.path;
-      $('doc-links').replaceChildren(openLink('Xem trang ↗', page.path));
+      $('doc-crumb').textContent = registry.sections[page.section].label[page.locale];
+      $('doc-path').textContent = page.path;
+      $('doc-locale').textContent = page.locale === 'en' ? 'Tiếng Anh' : 'Tiếng Việt';
+      const preview = openLink('Xem trang ↗', page.path);
+      preview.className = 'action-link';
+      $('doc-links').replaceChildren(preview);
       const other = registry.pages.find((item) => item.path === page.alternate);
       if (other) $('doc-links').append(button(other.locale === 'en' ? 'Sửa bản EN' : 'Sửa bản VI', () => {
         $('editor-locale').value = other.locale;
@@ -173,9 +189,9 @@ export function pagesEditor(setStatus, openProduct, openBrandContent) {
       }
       fillRegions();
       setMode('text');
-      renderTree();
       renderStatus();
-      $('doc-title').focus();
+      window.scrollTo(0, 0);
+      $('doc-title').focus({ preventScroll: true });
       setStatus('');
     } catch (error) {
       if (transition === requestId) setStatus(error.message, true);
@@ -199,10 +215,18 @@ export function pagesEditor(setStatus, openProduct, openBrandContent) {
 
   function renderStatus() {
     if (!active) return;
-    $('doc-status').textContent = [
-      active.page.parent ? 'Trang con' : 'Trang chính',
-      active.dirty ? 'Có thay đổi chưa lưu' : active.live ? 'Có bản đã xuất bản' : active.version ? 'Có bản lưu' : 'Đang dùng nội dung gốc',
-    ].join(' · ');
+    const published = Boolean(active.live || active.previous);
+    $('doc-status').textContent = active.hasSavedDraft ? 'Có bản nháp' : published ? 'Đã xuất bản' : 'Nội dung gốc';
+    $('doc-status').classList.toggle('is-live', published);
+    $('doc-version-state').textContent = published
+      ? 'Website đang hiển thị nội dung đã xuất bản.'
+      : 'Website đang hiển thị nội dung gốc.';
+    $('doc-unsaved').hidden = !active.dirty;
+    const busy = active.saving || active.uploads > 0;
+    editor.setAttribute('aria-busy', String(busy));
+    for (const control of buttons) control.disabled = busy;
+    $('doc-reset').disabled = busy || !published;
+    editor.querySelector('.doc-edit-panel').inert = active.saving;
   }
 
   function dirty(entry = active) {
@@ -214,7 +238,8 @@ export function pagesEditor(setStatus, openProduct, openBrandContent) {
     limit = 32;
     $('doc-filter').value = '';
     $('doc-region').value = '';
-    for (const tab of document.querySelectorAll('[data-doc-mode]')) tab.setAttribute('aria-pressed', tab.dataset.docMode === next);
+    $('doc-only-edited').checked = false;
+    for (const tab of document.querySelectorAll('[data-doc-mode]')) tab.setAttribute('aria-pressed', String(tab.dataset.docMode === next));
     draw();
   }
 
@@ -223,7 +248,8 @@ export function pagesEditor(setStatus, openProduct, openBrandContent) {
     const value = Object.hasOwn(entry.draft.edits, field.id) ? entry.draft.edits[field.id] : field.value;
     const card = node('div', '', 'doc-field');
     const head = node('div', '', 'doc-field-head');
-    const label = node('small', field.group + ' · ' + field.label);
+    const label = node('div', '', 'doc-field-label');
+    label.append(node('strong', field.label), node('small', field.group, 'muted'));
     head.append(label);
     if (Object.hasOwn(entry.draft.edits, field.id)) {
       head.append(button('Trả về gốc', () => {
@@ -283,14 +309,23 @@ export function pagesEditor(setStatus, openProduct, openBrandContent) {
     input.addEventListener('change', async () => {
       const file = input.files[0];
       if (!file) return;
+      const entry = active;
+      if (!entry || entry.saving) return;
+      entry.uploads++;
+      renderStatus();
       input.disabled = true;
       try {
         setStatus('Đang tải lên thư viện…');
         const media = await upload(file);
-        callback(media.url);
+        if (cached.get(entry.page.path) === entry) callback(media.url);
         setStatus('Đã chọn tệp. Lưu nháp hoặc xuất bản để áp dụng.');
       } catch (error) { setStatus(error.message, true); }
-      finally { input.disabled = false; input.value = ''; }
+      finally {
+        input.disabled = false;
+        input.value = '';
+        entry.uploads--;
+        if (entry === active) renderStatus();
+      }
     });
     return wrapper;
   }
@@ -345,6 +380,11 @@ export function pagesEditor(setStatus, openProduct, openBrandContent) {
     if (!active) return;
     const editor = $('doc-editor');
     editor.replaceChildren();
+    const counts = { text: 0, media: 0, link: 0, layout: 0, blocks: active.draft.blocks.length, seo: null };
+    for (const { type } of active.fields) counts[modeByType[type]]++;
+    for (const tab of document.querySelectorAll('[data-doc-mode]')) {
+      tab.querySelector('span').textContent = counts[tab.dataset.docMode] ?? '';
+    }
     const specialized = mode === 'blocks' || mode === 'seo';
     $('doc-filter-row').hidden = specialized;
     $('doc-more').hidden = true;
@@ -359,34 +399,57 @@ export function pagesEditor(setStatus, openProduct, openBrandContent) {
     }
     const term = normalize($('doc-filter').value.trim());
     const group = $('doc-region').value;
+    const editedOnly = $('doc-only-edited').checked;
     const matches = active.fields.filter((field) => modeByType[field.type] === mode && (!group || field.group === group) &&
+      (!editedOnly || Object.hasOwn(active.draft.edits, field.id)) &&
       normalize(`${field.label} ${field.value} ${active.draft.edits[field.id] ?? ''}`).includes(term));
-    editor.append(node('p', `${matches.length} trường`, 'muted'));
+    editor.append(node('p', matches.length ? `${matches.length} trường` : 'Không tìm thấy trường phù hợp.', 'muted'));
     editor.append(...matches.slice(0, limit).map(fieldCard));
     $('doc-more').hidden = limit >= matches.length;
   }
 
   async function save(action) {
-    if (!active) return;
+    if (!active || active.saving || active.uploads) return;
     const entry = active;
-    buttons.forEach((control) => { control.disabled = true; });
+    if (action === 'restore') {
+      if (entry.dirty) {
+        setStatus('Hãy lưu bản nháp trước khi khôi phục nội dung gốc.', true);
+        return;
+      }
+      if (!confirm('Hiển thị lại nội dung gốc trên website? Bản nháp đã lưu vẫn có thể xuất bản lại.')) return;
+    }
+    entry.saving = true;
+    renderStatus();
     setStatus(action === 'publish' ? 'Đang xuất bản trang…' : 'Đang lưu nội dung…');
     try {
       const saved = await operation('/api/pages/', { path: entry.page.path, action, version: entry.version, doc: entry.draft });
-      Object.assign(entry, saved, { dirty: false });
+      Object.assign(entry, saved, {
+        dirty: false, previous: null, hasSavedDraft: JSON.stringify(saved.draft) !== JSON.stringify(saved.live),
+      });
       if (active === entry) {
         draw();
         renderStatus();
       }
       setStatus(action === 'publish' ? 'Đã xuất bản trang.' : action === 'restore' ? 'Đã khôi phục bản gốc trên website. Có thể xuất bản lại bản nháp.' : 'Đã lưu bản nháp.');
     } catch (error) { setStatus(error.message, true); }
-    finally { buttons.forEach((control) => { control.disabled = false; }); }
+    finally { entry.saving = false; if (entry === active) renderStatus(); }
   }
 
-  filter.addEventListener('input', renderTree);
-  $('editor-locale').addEventListener('change', renderTree);
+  function resetListPage() { listPage = 1; renderDirectory(); }
+  filter.addEventListener('input', resetListPage);
+  $('editor-locale').addEventListener('change', resetListPage);
+  $('editor-kind').addEventListener('change', resetListPage);
+  for (const [direction, delta] of [['prev', -1], ['next', 1]]) {
+    $(`editor-count-${direction}`).addEventListener('click', () => {
+      listPage += delta;
+      renderDirectory();
+      $('page-list').querySelector('button')?.focus();
+    });
+  }
+  $('doc-back').addEventListener('click', () => showDirectory(true));
   $('doc-region').addEventListener('change', () => { limit = 32; draw(); });
   $('doc-filter').addEventListener('input', () => { limit = 32; draw(); });
+  $('doc-only-edited').addEventListener('change', () => { limit = 32; draw(); });
   $('doc-more').addEventListener('click', () => { limit += 32; draw(); });
   $('doc-draft').addEventListener('click', () => save('save'));
   $('doc-publish').addEventListener('click', () => save('publish'));
@@ -404,22 +467,25 @@ export function pagesEditor(setStatus, openProduct, openBrandContent) {
           title: (translation(draft, locale).title || draft.slug) + (live ? '' : ' · Nháp'),
         }));
       });
-      renderTree();
+      renderDirectory();
     },
     async load() {
       registry ??= await request('/_gufram/pages.json');
-      renderTree();
+      renderDirectory();
     },
+    hasUnsavedChanges: () => [...cached.values()].some((entry) => entry.dirty),
     reset() {
-      active = null;
-      transition = null;
       cached.clear();
       products = [];
-      $('doc-controls').hidden = true;
-      $('doc-title').textContent = 'Chọn một trang để chỉnh sửa';
-      $('editor-crumb').textContent = '';
-      $('doc-status').textContent = '';
+      section = '';
+      listPage = 1;
+      filter.value = '';
+      $('editor-locale').value = 'vi';
+      $('editor-kind').value = '';
+      $('doc-title').textContent = '';
+      $('doc-editor').replaceChildren();
       $('doc-links').replaceChildren();
+      showDirectory();
     },
   };
 }

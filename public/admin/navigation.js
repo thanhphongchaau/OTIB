@@ -44,7 +44,7 @@ export function navigation(onView) {
     $('current-view').textContent = tab.textContent;
     if (focus) {
       window.scrollTo(0, 0);
-      const heading = section.querySelector('h1');
+      const heading = [...section.querySelectorAll('h1')].find((item) => !item.closest('[hidden]'));
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
     }
