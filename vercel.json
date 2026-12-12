@@ -15,7 +15,7 @@
       ]
     },
     {
-      "source": "/admin/:path*",
+      "source": "/admin/:path(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
